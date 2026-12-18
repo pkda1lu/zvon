@@ -130,7 +130,7 @@ export default function VerificationPanel({ target, moderation = false }: { targ
                     <button type="submit" className="settings-btn" disabled={submitting}>{canStart ? 'Отправить заявку' : 'Ответить'}</button>
                     {canDecide && <>
                         <button type="submit" name="action" value="evidence" className="settings-btn secondary" disabled={submitting}>Запросить подтверждение</button>
-                        <button type="submit" name="action" value="approved" className="settings-btn" disabled={submitting}>Одобрить</button>
+                        <button type="submit" name="action" value="approved" className="settings-btn success-glass" disabled={submitting}>Одобрить</button>
                         <button type="submit" name="action" value="rejected" className="settings-btn settings-btn-danger" disabled={submitting}>Отказать</button>
                     </>}
                 </div>

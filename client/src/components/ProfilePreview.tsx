@@ -1,3 +1,4 @@
+import { GlassSurface } from './LiquidGlass';
 import CloseButton from './CloseButton';
 import ProfileAwards from './ProfileAwards';
 import { consumeNavIntent, NAV_INTENT_EVENT } from '../utils/navIntents';
@@ -418,11 +419,7 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({
 
     return (
         <div className="user-profile-card modal-style full-profile panel-hero">
-            <div className="panel-hero-bg" aria-hidden="true">
-                <div className="blob cyan" />
-                <div className="blob purple" />
-                <div className="blob pink" />
-            </div>
+            <GlassSurface />
 
             {onClose && (
                 <CloseButton className="profile-close-wrapper" onClick={onClose} />

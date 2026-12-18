@@ -1,10 +1,4 @@
-/* Shared "hero glass panel" background — used by FriendsPanel and now by the
-   secondary sidebars (ServerSidebar, DMSidebar) and ServerMembers, so every
-   container reads the same way as the friends screen. Applied by adding the
-   `.panel-hero` class to a position:relative container; the decorative layers
-   go inside as the first child <div class="panel-hero-bg" aria-hidden> with
-   the blob/wave/orb children. */
-
+/* The content stays in normal flow. GlassSurface owns the decorative layer. */
 .panel-hero {
   position: relative;
   overflow: hidden;
@@ -31,35 +25,8 @@
   border-radius: inherit;
 }
 
-/* Цветные пятна (.blob) и «сфера» (.orb) убраны: на своём фоне или
-   нестандартной теме голубое, фиолетовое и розовое свечение спорило с
-   оформлением. Панелям хватает полупрозрачной подложки .panel-hero.
-   Разметка слоёв в компонентах осталась — здесь она просто не рисуется
-   (и не анимируется, что заодно снимает нагрузку с GPU). */
-.panel-hero-bg .blob,
-.panel-hero-bg .orb {
-  display: none;
-}
-
-/* Decorative bg uses z-index:-1 within the panel-hero stacking context, so
-   children render above it naturally — no need to force position:relative on
-   them, which used to clobber `.pins-overlay { position: absolute }`. */
-
 /* ===== THEME OVERRIDES ===== */
 
 :root[data-theme="amoled"] .panel-hero {
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.88));
-}
-
-/* Пользователь ничего не делает / окно не в фокусе — декоративный фон панелей
-   замирает (класс вешает useIdleAnimationPause в App.tsx).
-
-   Это чисто декоративный слой, и он повторяется в каждой панели: сайдбар,
-   список каналов, список участников, чат, контакты. В обычном экране это
-   полтора-два десятка непрерывно анимируемых элементов, которые не дают
-   машине уйти в простой. Индикаторы состояния (спиннеры, пульс говорящего,
-   статус пользователя) здесь намеренно НЕ затрагиваются — они несут смысл. */
-:root.app-idle .panel-hero-bg,
-:root.app-idle .panel-hero-bg * {
-  animation-play-state: paused;
 }

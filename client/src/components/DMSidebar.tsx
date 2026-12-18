@@ -1,3 +1,4 @@
+import { GlassSurface } from './LiquidGlass';
 import React, { useState, useEffect, useCallback } from 'react';
 import { isGroupDM } from '../utils/dm';
 import { motion } from 'framer-motion';
@@ -319,11 +320,7 @@ const DMSidebar: React.FC<DMSidebarProps> = ({
 
     return (
         <div className="dm-sidebar panel-hero" style={style}>
-            <div className="panel-hero-bg" aria-hidden="true">
-                <div className="blob cyan" />
-                <div className="blob purple" />
-                <div className="blob pink" />
-            </div>
+            <GlassSurface />
 
 
             <div className="dm-list-container custom-scrollbar">

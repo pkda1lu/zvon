@@ -1028,6 +1028,8 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         vadStreamRef.current = null;
         
         setLocalStream(null);
+        setLocalCameraStream(null);
+        setIsVideoOn(false);
         setRemoteStreams(new Map());
         setRemoteScreenStreams(new Map());
         setConnectedUsers([]);

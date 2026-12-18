@@ -10,9 +10,8 @@ import ProfilePreview from './ProfilePreview';
 import { useFreezeAppBackground } from '../animations/useFreezeAppBackground';
 import './UserProfileCard.css';
 
-import { useAppearance } from '../contexts/AppearanceContext';
-
 interface UserProfileCardProps {
+    interfaceScale: number;
     userId: string;
     onClose: () => void;
     serverId?: string;
@@ -20,11 +19,10 @@ interface UserProfileCardProps {
     onUserClick?: (userId: string, event?: React.MouseEvent) => void;
 }
 
-const UserProfileCard: React.FC<UserProfileCardProps> = ({ userId, onClose, serverId, position, onUserClick }) => {
+const UserProfileCard: React.FC<UserProfileCardProps> = ({ userId, onClose, serverId, position, onUserClick, interfaceScale }) => {
     const { socket } = useSocket();
     const { user: currentUser, refreshUser } = useAuth();
     const { alert, confirm } = useDialog();
-    const { interfaceScale } = useAppearance();
     const [profileData, setProfileData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');

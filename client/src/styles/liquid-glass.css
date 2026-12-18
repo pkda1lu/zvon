@@ -1,0 +1,158 @@
+/* One set of optical maps for the app, including portals mounted under body.
+   Keep the existing geometry, focus rings, status colours and density tokens. */
+:root.zv-liquid {
+    --zv-pane-filter: blur(18px) saturate(145%);
+    --zv-bar-filter: blur(12px) saturate(135%);
+    --zv-key-filter: blur(5px) saturate(125%);
+    --zv-edge: inset 0 1px 0 #ffffff35, inset 0 -1px 0 #ffffff12, inset 1px 0 0 #ffffff0a;
+    --zv-sheen: linear-gradient(145deg, #ffffff0e, transparent 38%, transparent 76%, #ffffff06);
+    --glass-blur-actual: var(--zv-pane-filter);
+    --dialog-blur: var(--zv-pane-filter);
+    --dialog-fill: color-mix(in srgb, var(--bg-dark) 58%, var(--glass-bg));
+    --dialog-shadow: var(--zv-edge), 0 28px 80px #0007;
+    --btn-primary-shadow: var(--zv-edge), 0 4px 14px color-mix(in srgb, var(--primary-neon) 24%, transparent);
+    --btn-primary-shadow-hover: var(--zv-edge), 0 6px 20px color-mix(in srgb, var(--primary-neon) 32%, transparent);
+}
+
+/* SVG backdrop filters are available in Chromium/WebView2. Other engines
+   retain the frost and highlights without depending on SVG URL support. */
+@supports (backdrop-filter: url("#zv-pane")) and (-webkit-app-region: drag) {
+    :root.zv-liquid {
+        --zv-pane-filter: url("#zv-pane") blur(13px) saturate(145%);
+        --zv-bar-filter: url("#zv-bar") blur(6px) saturate(135%);
+        --zv-key-filter: url("#zv-key") blur(3px) saturate(125%);
+    }
+}
+
+:root.zv-liquid .main-container {
+    --workspace-border: var(--glass-border);
+    --workspace-hover: var(--glass-bg-strong);
+    --workspace-selected: color-mix(in srgb, var(--primary-neon) 12%, var(--glass-bg-strong));
+}
+:root.zv-liquid .panel-hero-bg {
+    box-shadow: inset 0 1px 0 #ffffff20, inset 0 -1px 0 #ffffff0d;
+}
+:root.zv-liquid :is(.glass-panel-base, .inbox-overlay, .voice-call-notification,
+    .user-profile-card:not(.panel-hero), .emoji-picker, .gif-picker-container,
+    .member-context-menu, .message-context-menu, .custom-select-dropdown,
+    .mention-autocomplete, .award-recipient-popup, .pins-overlay, .winter-export) {
+    -webkit-backdrop-filter: var(--zv-pane-filter);
+    backdrop-filter: var(--zv-pane-filter);
+    box-shadow: var(--zv-edge), 0 16px 48px #0005;
+}
+:root.zv-liquid :is(.inbox-overlay, .voice-call-notification,
+    .custom-select-dropdown, .mention-autocomplete, .award-recipient-popup) {
+    background: var(--zv-sheen), color-mix(in srgb, var(--bg-dark) 76%, var(--glass-bg));
+}
+:root.zv-liquid :is(.landing-nav, .docs-nav, .mobile-bottom-nav, .voice-ctrls, .call-controls-bar,
+    .notification-toast, .miniapp-header, .mobile-settings-header, .channel-save-changes-bar,
+    .message-form:not(.is-recording-mode), .voice-hdr, .volume-control-wrapper, .message-actions-hover) {
+    -webkit-backdrop-filter: var(--zv-bar-filter);
+    backdrop-filter: var(--zv-bar-filter);
+}
+:root.zv-liquid :is(.call-controls-bar, .voice-ctrls, .message-actions-hover, .miniapp-header) {
+    background: var(--zv-sheen), color-mix(in srgb, var(--bg-dark) 60%, var(--glass-bg));
+    box-shadow: var(--zv-edge), 0 10px 32px #0004;
+}
+:root.zv-liquid .main-container .message-form:not(.is-recording-mode) {
+    background: var(--zv-sheen), var(--glass-bg);
+    box-shadow: var(--zv-edge);
+}
+:root.zv-liquid .main-container .message-form:not(.is-recording-mode):focus-within {
+    border-color: color-mix(in srgb, var(--primary-neon) 55%, var(--glass-border));
+}
+
+/* Repeated cards and list rows only receive edge highlights. A separate
+   backdrop for each item would also contain fixed-position menus. */
+:root.zv-liquid :is(.settings-card, .feature-card, .vidl-card, .roadmap-node-card,
+    .server-invite-card, .settings-choice-group, .settings-sidebar-item.active,
+    .channel-item.active, .dm-item.active, .friends-tab-button.active) {
+    background-image: var(--zv-sheen);
+    box-shadow: inset 0 1px 0 #ffffff1f, inset 0 -1px 0 #ffffff08;
+}
+:root.zv-liquid .settings-sidebar {
+    backdrop-filter: var(--zv-pane-filter);
+    -webkit-backdrop-filter: var(--zv-pane-filter);
+}
+:root.zv-liquid :is(.settings-btn.secondary, .zv-btn--secondary, .zv-btn--ghost,
+    .custom-dialog-button.cancel, .btn-nav-neon, .vidl-btn-ghost) {
+    backdrop-filter: var(--zv-key-filter);
+    -webkit-backdrop-filter: var(--zv-key-filter);
+    background-image: var(--zv-sheen);
+}
+:root.zv-liquid :is(.settings-btn:not(.danger,.settings-btn-danger), .zv-btn--primary,
+    .neon-btn, .custom-dialog-button.confirm:not(.danger)) {
+    background-image: linear-gradient(175deg, #ffffff24, transparent 58%, #0000000c);
+}
+/* Keep busy wallpapers behind text rather than washing out the labels. */
+:root.zv-liquid :is(.settings-overlay, .preview-container, .main-container, .zv-dialog-surface) {
+    --text-dim: rgba(240, 244, 255, .72);
+}
+:root.zv-liquid .preview-container .glass-panel-base {
+    background: var(--zv-sheen), rgba(8, 12, 24, .58);
+}
+:root.zv-liquid .preview-container > div:has(> .glass-panel-base) {
+    overflow-y: auto;
+    align-items: safe center !important;
+    padding: 48px 14px 22px !important;
+    box-sizing: border-box;
+}
+:root.zv-liquid .preview-container .auth-input-glass::placeholder { color: #b6bed2; }
+:root.zv-liquid .preview-container .glass-panel-base {
+    padding-inline: clamp(20px, 6vw, 50px) !important;
+}
+:root.zv-liquid .preview-container h1 { font-size: clamp(23px, 6vw, 32px) !important; }
+:root.zv-liquid .year-recap-shortcut {
+    background: linear-gradient(115deg, #173960c9, #452e77a6);
+    backdrop-filter: var(--zv-key-filter);
+    box-shadow: var(--zv-edge);
+}
+:root.zv-liquid .mobile-bottom-nav {
+    background: var(--zv-sheen), rgba(8, 10, 18, .77);
+    box-shadow: var(--zv-edge);
+}
+:root.zv-liquid .title-bar {
+    background: linear-gradient(180deg, #ffffff08, transparent);
+}
+@media (forced-colors: active) {
+    :root.zv-liquid {
+        --zv-key-filter: none;
+        --zv-pane-filter: none;
+        --zv-bar-filter: none;
+    }
+    .panel-hero-bg.lg-host { display: none; }
+}
+
+@property --glint-x { syntax: "<percentage>"; inherits: false; initial-value: 50%; }
+@property --glint-y { syntax: "<percentage>"; inherits: false; initial-value: 50%; }
+
+/* The highlight is painted above the control, never in the pointer hit path. */
+.zv-glint {
+    position: fixed;
+    pointer-events: none !important;
+    user-select: none;
+    z-index: 2147483646;
+    box-sizing: border-box;
+    background:
+        radial-gradient(ellipse var(--glint-size) 105% at var(--glint-x) var(--glint-y),
+            #f5fdff30, #b0daff13 50%, transparent 100%),
+        linear-gradient(var(--glint-angle), #ffffff12, transparent 47%, #cbe8ff0b);
+    box-shadow: inset 0 1px 1px #ffffff42, inset 0 -1px 1px #ffffff18;
+    scale: 1;
+    transition: scale .36s cubic-bezier(.2,1.65,.4,1), box-shadow .22s ease,
+        --glint-x .105s ease-out, --glint-y .105s ease-out;
+    animation: zv-glint-arrive .2s ease-out;
+}
+.zv-glint.is-pressed {
+    scale: .97;
+    box-shadow: inset 0 2px 6px #0002, inset 0 -1px 1px #ffffff60;
+    transition-duration: .09s;
+}
+.zv-glint.is-flat {
+    box-shadow: none;
+    mask-image: radial-gradient(ellipse closest-side, #000 40%, transparent);
+}
+@keyframes zv-glint-arrive {
+    from { opacity: 0; scale: .97; }
+    68% { opacity: 1; scale: 1; }
+}

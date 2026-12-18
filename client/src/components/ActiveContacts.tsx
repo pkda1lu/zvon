@@ -1,3 +1,4 @@
+import { GlassSurface } from './LiquidGlass';
 import React, { useEffect, useMemo, useState } from 'react';
 import { User, Server } from '../types';
 import UserAvatar from './UserAvatar';
@@ -87,11 +88,7 @@ const ActiveContacts: React.FC<ActiveContactsProps> = ({ friends, servers = [], 
         if (variant === 'mobile-row') return null;
         return (
             <div className="active-contacts-sidebar panel-hero empty">
-                <div className="panel-hero-bg" aria-hidden="true">
-                    <div className="blob cyan" />
-                    <div className="blob purple" />
-                    <div className="blob pink" />
-                </div>
+                <GlassSurface />
                 <h3 className="section-title">Активные контакты</h3>
                 <div className="empty-active-state">
                     <div className="empty-active-icon">
@@ -170,11 +167,7 @@ const ActiveContacts: React.FC<ActiveContactsProps> = ({ friends, servers = [], 
 
     return (
         <div className="active-contacts-sidebar panel-hero">
-            <div className="panel-hero-bg" aria-hidden="true">
-                <div className="blob cyan" />
-                <div className="blob purple" />
-                <div className="blob pink" />
-            </div>
+            <GlassSurface />
             <h3 className="section-title">Активные контакты</h3>
             <div className="active-contacts-list custom-scrollbar">
                 {voiceGroups.map(group => (

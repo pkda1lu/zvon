@@ -1,3 +1,4 @@
+import { GlassSurface } from './LiquidGlass';
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useIsPresent } from 'framer-motion';
@@ -52,12 +53,6 @@ const VoiceParticipantCard: React.FC<{
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const cardRef = React.useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (participant.cameraStream && videoRef.current && videoRef.current.srcObject !== participant.cameraStream) {
-      videoRef.current.srcObject = participant.cameraStream;
-    }
-  }, [participant.cameraStream, isExpanded]);
-
   /*
    * Камера считается включённой только когда в потоке есть ЖИВОЙ видеотрек.
    *
@@ -69,6 +64,13 @@ const VoiceParticipantCard: React.FC<{
    * Слушаем mute/unmute/ended и добавление треков, чтобы аватар возвращался сам.
    */
   const [hasLiveVideo, setHasLiveVideo] = React.useState(false);
+  // The video element mounts only after the track becomes live, including after unmute.
+  React.useLayoutEffect(() => {
+    const video = videoRef.current;
+    if (!hasLiveVideo || !video || !participant.cameraStream) return;
+    video.srcObject = participant.cameraStream;
+    return () => { video.srcObject = null; };
+  }, [participant.cameraStream, hasLiveVideo]);
   useEffect(() => {
     const stream: MediaStream | null = participant.cameraStream || null;
     if (!stream) { setHasLiveVideo(false); return; }
@@ -523,7 +525,7 @@ const VoiceChannelView: React.FC<VoiceChannelViewProps> = ({ channel, server, on
 
   return (
     <div className={`voice-channel-view panel-hero${isLonely ? ' liminal-host' : ''}`} ref={viewRef}>
-      <div className="panel-hero-bg" aria-hidden="true"><div className="blob cyan" /><div className="blob purple" /><div className="blob pink" /></div>
+      <GlassSurface />
       <LiminalBackdrop active={isLonely} />
       <header className="voice-hdr">
         <div className="hdr-left"><h1><div className="voice-status-indicator inline"><div className="pulse-ring"></div><div className="status-dot"></div></div>{channel.name}</h1></div>

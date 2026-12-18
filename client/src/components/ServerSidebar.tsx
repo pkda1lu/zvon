@@ -1,3 +1,4 @@
+import { GlassSurface } from './LiquidGlass';
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import axios from 'axios';
 import { Server, Channel, User, SERVER_PARTNERSHIP_LABELS } from '../types';
@@ -458,11 +459,7 @@ const ServerSidebar: React.FC<ServerSidebarProps> = ({
 
   return (
     <div className="server-sidebar panel-hero" style={style}>
-      <div className="panel-hero-bg" aria-hidden="true">
-        <div className="blob cyan" />
-        <div className="blob purple" />
-        <div className="blob pink" />
-      </div>
+      <GlassSurface />
 
       <div className="server-header">
         <div className="server-header-left" onClick={onServerClick} style={{ cursor: 'pointer' }}>

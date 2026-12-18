@@ -1,3 +1,4 @@
+import { GlassSurface } from './LiquidGlass';
 import React, { useState, useEffect } from 'react';
 import { Server, User } from '../types';
 import { getAvatarUrl, getFullUrl } from '../utils/avatar';
@@ -323,11 +324,7 @@ const ServerMembers: React.FC<ServerMembersProps> = ({ server, onUserClick, onBa
 
     return (
         <div className="server-members panel-hero">
-            <div className="panel-hero-bg" aria-hidden="true">
-                <div className="blob cyan" />
-                <div className="blob purple" />
-                <div className="blob pink" />
-            </div>
+            <GlassSurface />
             {isMobile && onBack && (
                 <div className="members-mobile-header">
                     <button className="mobile-close-btn" onClick={onBack}>

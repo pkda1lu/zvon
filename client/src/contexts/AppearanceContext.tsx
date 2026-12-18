@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { getIconBrand } from '../utils/branding';
 import { getDeviceIdKey, DeviceScalesMap, DeviceScaleConfig } from '../utils/device';
 import axios from 'axios';
+import { LiquidGlassRoot } from '../components/LiquidGlass';
 
 export type ThemeType = 'dark' | 'amoled';
 export type DensityType = 'cozy' | 'compact';
@@ -83,6 +84,8 @@ interface AppearanceSettings {
 }
 
 interface AppearanceContextType extends AppearanceSettings {
+    liquidGlass: boolean;
+    setLiquidGlass: (enabled: boolean) => void;
     setTheme: (theme: ThemeType) => void;
     setDensity: (density: DensityType) => void;
     setMessageSpacing: (spacing: number) => void;
@@ -127,9 +130,17 @@ const DEFAULT_CUSTOM_COLORS: CustomColors = {
     accent: '#ff00c8'
 };
 
-const AppearanceContext = createContext<AppearanceContextType | undefined>(undefined);
+// Lazy chunks can still reference the previous module after a Vite hot update.
+const AppearanceContext: React.Context<AppearanceContextType | undefined> =
+    import.meta.hot?.data.appearanceContext ?? createContext<AppearanceContextType | undefined>(undefined);
+if (import.meta.hot) import.meta.hot.data.appearanceContext = AppearanceContext;
 
 export const AppearanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+    // Device-specific graphics preference, independent of shared themes.
+    const [liquidGlass, setLiquidGlass] = useState(() => localStorage.getItem('zvon-liquid-glass') !== 'off');
+    useEffect(() => {
+        localStorage.setItem('zvon-liquid-glass', liquidGlass ? 'on' : 'off');
+    }, [liquidGlass]);
     const [settings, setSettings] = useState<AppearanceSettings>(() => {
         const saved = localStorage.getItem('appearance-settings');
         const deviceKey = getDeviceIdKey();
@@ -698,6 +709,7 @@ export const AppearanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     return (
         <AppearanceContext.Provider value={{
             ...settings,
+            liquidGlass, setLiquidGlass,
             setTheme,
             setDensity,
             setMessageSpacing,
@@ -730,7 +742,9 @@ export const AppearanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             applyTheme,
             deleteTheme
         }}>
-            {children}
+            <LiquidGlassRoot reduceMotion={settings.reduceMotion} enabled={liquidGlass && !settings.performanceMode && settings.theme !== 'amoled'}>
+                {children}
+            </LiquidGlassRoot>
         </AppearanceContext.Provider>
     );
 };

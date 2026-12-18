@@ -2520,6 +2520,7 @@ const Main: React.FC = () => {
       {showProfileUserId && (
         <LazyOverlay key="profile-card">
         <UserProfileCard
+          interfaceScale={interfaceScale}
           userId={showProfileUserId}
           onClose={() => { setShowProfileUserId(null); setProfilePosition(null); }}
           serverId={profileScopeless ? undefined : selectedServer?._id}

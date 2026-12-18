@@ -5,6 +5,7 @@
   --bg-dark: #020205;
   --glass-bg: rgba(255, 255, 255, 0.035);
   --glass-bg-strong: rgba(255, 255, 255, 0.06);
+  --context-menu-bg: linear-gradient(160deg, rgba(48, 48, 48, .94), rgba(27, 27, 27, .96));
   --glass-border: rgba(255, 255, 255, 0.08);
   --glass-blur: var(--glass-blur-actual);
   --primary-neon: #006aff;

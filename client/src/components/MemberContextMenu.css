@@ -3,7 +3,7 @@
     position: fixed;
     z-index: 9999;
     zoom: var(--context-menu-scale, var(--interface-scale, 1));
-    background: rgba(15, 15, 25, 0.7);
+    background: var(--context-menu-bg);
     backdrop-filter: blur(45px) saturate(180%) brightness(1.2);
     border-radius: 18px;
     padding: 8px;
@@ -152,7 +152,7 @@
     overflow-y: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
-    background: rgba(10, 10, 18, 0.9);
+    background: var(--context-menu-bg);
     backdrop-filter: blur(50px) saturate(200%);
     border-radius: 18px;
     padding: 8px;

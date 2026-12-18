@@ -14,7 +14,7 @@
 /* Base context menu */
 .message-context-menu {
   zoom: var(--context-menu-scale, var(--interface-scale, 1));
-  background: rgba(18, 18, 28, 0.88);
+  background: var(--context-menu-bg);
   backdrop-filter: blur(40px) saturate(180%);
   -webkit-backdrop-filter: blur(40px) saturate(180%);
   border: 1px solid var(--glass-border);

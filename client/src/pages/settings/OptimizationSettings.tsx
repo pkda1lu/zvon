@@ -5,7 +5,7 @@ import { SettingsToggle } from './SettingsUI';
 const OptimizationSettings: React.FC = () => {
     const { 
         reduceMotion, setReduceMotion,
-        performanceMode, setPerformanceMode
+        performanceMode, setPerformanceMode, theme, liquidGlass, setLiquidGlass
     } = useAppearance();
 
     return (
@@ -13,6 +13,18 @@ const OptimizationSettings: React.FC = () => {
             <h2 className="settings-page-title">Оптимизация</h2>
             <p className="settings-description">Настройте визуальные эффекты для повышения производительности на слабых устройствах.</p>
             
+            <div className="settings-card">
+                <div className="settings-row">
+                    <div className="settings-row-text">
+                        <h3>Liquid Glass</h3>
+                        <p>{performanceMode || theme === 'amoled'
+                            ? 'Эффект приостановлен. Он доступен в тёмной теме без режима производительности.'
+                            : 'Преломление фона и светлые грани панелей, меню и кнопок. Настройка действует на этом устройстве.'}</p>
+                    </div>
+                    <SettingsToggle label="Liquid Glass" checked={liquidGlass} onChange={setLiquidGlass} />
+                </div>
+            </div>
+
             <div className="settings-card">
                 <div className="settings-row">
                     <div className="settings-row-text">

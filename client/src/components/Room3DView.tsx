@@ -1,3 +1,4 @@
+import { GlassSurface } from './LiquidGlass';
 import React, { useEffect, useRef, useCallback, useState, useMemo } from 'react';
 import { useVoice, useVoiceLevels } from '../contexts/VoiceContext';
 import { useSocket } from '../contexts/SocketContext';
@@ -1254,11 +1255,7 @@ const Room3DView: React.FC<Room3DViewProps> = ({ channel, server, onUserClick, o
     if (!isConnectedToThisRoom) {
         return (
             <div className="voice-channel-view panel-hero room3d-view">
-                <div className="panel-hero-bg" aria-hidden="true">
-                    <div className="blob cyan" />
-                    <div className="blob purple" />
-                    <div className="blob pink" />
-                </div>
+                <GlassSurface />
                 <div className="room3d-join-screen">
                     <div className="room3d-join-icon"><CubeIcon size={48} /></div>
                     <h2>{channel.name}</h2>
@@ -1271,11 +1268,7 @@ const Room3DView: React.FC<Room3DViewProps> = ({ channel, server, onUserClick, o
 
     return (
         <div className="voice-channel-view panel-hero room3d-view">
-            <div className="panel-hero-bg" aria-hidden="true">
-                <div className="blob cyan" />
-                <div className="blob purple" />
-                <div className="blob pink" />
-            </div>
+            <GlassSurface />
             <header className="voice-hdr">
                 <div className="hdr-left">
                     <div className="voice-status-indicator inline">

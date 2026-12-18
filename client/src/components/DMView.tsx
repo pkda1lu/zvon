@@ -1,3 +1,4 @@
+import { GlassSurface } from './LiquidGlass';
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import PinnedMessagesModal from './PinnedMessagesModal';
 import FloatingEmojiPicker, { EmojiAnchor } from './FloatingEmojiPicker';
@@ -1298,11 +1299,7 @@ const DMView: React.FC<DMViewProps> = ({
       onDragOver={handleDragOver}
       onDrop={handleDrop}
     >
-      <div className="panel-hero-bg" aria-hidden="true">
-        <div className="blob cyan" />
-        <div className="blob purple" />
-        <div className="blob pink" />
-      </div>
+      <GlassSurface />
 
       {isDragging && (
         <div className="drag-drop-overlay">

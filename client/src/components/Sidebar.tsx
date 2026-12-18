@@ -1,3 +1,4 @@
+import { GlassSurface } from './LiquidGlass';
 import React, { useState } from 'react';
 import { Folder, FolderOpen, FolderPlus, ArrowLeft } from 'lucide-react';
 import ServerFolderManager from './ServerFolderManager';
@@ -140,11 +141,7 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <div className="sidebar panel-hero">
-      <div className="panel-hero-bg" aria-hidden="true">
-        <div className="blob cyan" />
-        <div className="blob purple" />
-        <div className="blob pink" />
-      </div>
+      <GlassSurface />
       <div className="sidebar-servers">
         <div className={`server-item ${!selectedServer && !showShowcase ? 'active' : ''}`}>
           <div className="pill"><span /></div>

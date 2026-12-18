@@ -1,3 +1,4 @@
+import { GlassSurface } from './LiquidGlass';
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { Server } from '../types';
@@ -235,11 +236,7 @@ const ServerProfileCard: React.FC<ServerProfileCardProps> = ({ server, onClose, 
                 transition={position ? popoverTransition : modalPopTransition}
             >
                 <div>
-                    <div className="panel-hero-bg" aria-hidden="true">
-                        <div className="blob cyan" />
-                        <div className="blob purple" />
-                        <div className="blob pink" />
-                    </div>
+                    <GlassSurface />
                     <ServerProfileCardBody server={server} onOwnerClick={onUserClick} onLeave={handleLeave} />
                 </div>
             </motion.div>
