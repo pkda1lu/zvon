@@ -12,7 +12,8 @@ const scores = [
     { file: 'rewards2.m4a', cuts: [0, 10.8, 20.4, 33.6, 53.6, 73.6, 81.6], beat: 0.4 },
 ];
 
-type Favorite = { icon?: string; name: string; seconds: number };
+type Portrait = { name: string; avatar?: string };
+type Favorite = { members?: Portrait[]; icon?: string; name: string; seconds: number };
 type Recap = { variant: number; stats: { apps?: { name: string; avatar?: string }[]; game?: { name: string; image?: string; totalSeconds: number }; messages: number; seconds: number; longest: number; server?: Favorite; contact?: Favorite } };
 
 function duration(seconds: number) {
@@ -26,9 +27,15 @@ function buildScenes({ messages, seconds, longest, server, contact, game, apps =
     const count = messages.toLocaleString('ru-RU');
     const pick = (...options: string[]) => options[Math.floor(Math.random() * options.length)];
     const list = [
-        ['Твой год', 'на связи', pick('Вспомним, с кем ты провёл этот год.', 'За окном декабрь. Отмотаем год назад.', 'У каждого года свой звук. Вот твой.')],
-        [duration(seconds), 'в голосе', seconds ? pick('Сколько раз всё начиналось с «я на пять минут»?', 'Сюда вошли и звонки друзьям, и вечера в голосовых каналах.', 'Сколько разговоров успело поместиться между «алло» и «до завтра»!') : pick('Микрофон отдыхал.', 'Пока обошлись без звонков.')],
-        [count, 'в чатах', pick('Столько сообщений от тебя получили в каналах, группах и личке.', 'Считаем твои сообщения. Даже короткое «го» идёт в зачёт.', 'Твой счётчик отправленных сообщений за год.')],
+        ['6 января', 'Звону год', 'Мы в VLyne очень рады, что в этом году ты с нами. Спасибо, что зовёшь сюда друзей и наполняешь Звон голосами. Давай вспомним твой 2026-й!'],
+        [duration(seconds), 'в голосе', seconds ? pick(
+            'Иногда всё начинается с «я на пять минут», а заканчивается, когда за окном уже светает. Вот сколько времени ты провёл в звонках и голосовых каналах.',
+            'Здесь и короткие созвоны с друзьями, и целые вечера в голосовых каналах. А сколько раз после «ну всё, пока» вы оставались ещё на одну катку?'
+        ) : 'В этом году микрофон отдыхал. А первый разговор может начаться с простого «Привет, есть минутка?»'],
+        [count, 'в чатах', messages ? pick(
+            'Бывает, одного «го?» хватает, чтобы собрать всю команду. Мы посчитали каждое твоё сообщение в личке, группах и каналах за этот год.',
+            'От короткого «я тут» до подробного плана на следующую игру. Вот сколько раз в этом году ты нажал «Отправить» в чатах Звона.'
+        ) : 'В этом году ты ничего не отправлял в чаты. Интересно, с чего начнётся твоя первая переписка?'],
         [duration(longest), 'за один раз', longest ? pick('Твой самый долгий разговор года.', 'Рекорд этого года по времени в голосе без перерыва.', 'Вот сколько длилась твоя самая длинная голосовая сессия.') : pick('Первый разговор ещё впереди.', 'В этом году без голосовых рекордов.')],
         server ? [server.name, 'твой сервер', duration(server.seconds) + pick(' в голосе. Здесь ты задерживался дольше всего.', ' в голосовых каналах. Похоже, здесь свои.', ' на связи. Первое место среди твоих серверов.')]
             : ['Твой сервер', 'ещё впереди', pick('Пока нет записей о времени в голосовых каналах.', 'В этом году без встреч в голосовых каналах доступных серверов.')],
@@ -38,7 +45,7 @@ function buildScenes({ messages, seconds, longest, server, contact, game, apps =
     if (game) list.push([game.name, pick('твой фаворит', 'игра № 1', 'ещё катку?'),
         duration(game.totalSeconds) + ' за всё время. Лидер среди игр с последней активностью в 2026 году.']);
     if (apps.length) list.push([pick('Ты создаёшь', 'Твои идеи', 'Дело твоих рук'), 'мини-приложения', 'Опубликовано в Звоне · ' + apps.length]);
-    list.push(['Твой 2026', pick('в Звоне', 'на связи', 'в цифрах'), duration(seconds) + ' в голосе · Сообщений — ' + count]);
+    list.push(['Твой 2026', pick('в Звоне', 'на связи', 'в цифрах'), duration(seconds) + ' в голосе · Сообщений — ' + count + pick('. Спасибо, что провёл этот год с нами! Пусть в новом году почаще звучит «все в сборе».', '. За этими цифрами — твоя история. Спасибо, что ты с нами! До встречи в Звоне в 2027-м.')]);
     return list;
 }
 
@@ -73,6 +80,26 @@ function RecapLoader() {
 }
 
 function WinterPlayer({ variant, stats }: Recap) {
+    const { user } = useAuth();
+    const art = React.useMemo(() => {
+        function portrait({ name, avatar }: Portrait) {
+            const image = new Image();
+            const url = getFullUrl(avatar || '');
+            if (url) image.src = url;
+            return { image, label: Array.from(name || '?')[0] };
+        }
+        const logo = new Image();
+        logo.src = import.meta.env.BASE_URL + 'zvonlogonew.png';
+        return {
+            logo,
+            members: stats.server?.members?.map(portrait) || [],
+            pair: stats.contact ? [
+                portrait({ name: user?.username || 'Я', avatar: user?.avatar || undefined }),
+                portrait({ name: stats.contact.name, avatar: stats.contact.icon })
+            ] : [],
+            apps: stats.apps?.slice(0, 12).map(portrait) || []
+        };
+    }, [stats, user?.username, user?.avatar]);
     const scenes = React.useMemo(() => buildScenes(stats), [stats]);
     const score = scores[variant];
     const cuts = React.useMemo(() => {
@@ -121,7 +148,7 @@ function WinterPlayer({ variant, stats }: Recap) {
                 const remaining = ((cuts[index + 1] ?? audio.duration) - time) / score.beat;
                 const fade = reduced || !Number.isFinite(remaining) ? 1 : Math.max(0, Math.min(1, remaining));
                 surface.parentElement?.style.setProperty('--winter-fade', String(fade));
-                paintWinter(ctx, width, height, artwork, reduced ? 1 : local, variant, pulse);
+                paintWinter(ctx, width, height, artwork, reduced ? 1 : local, variant, pulse, art);
                 if (!reduced && (fade < 1 || (index > 0 && local < 1))) {
                     const phase = fade < 1 ? 1 - fade : 1 + local;
                     const x = width * (phase * 1.5 - 1);
@@ -143,7 +170,7 @@ function WinterPlayer({ variant, stats }: Recap) {
         observer.observe(surface);
         tick();
         return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-    }, [playing, score, variant, cuts, stats.game]);
+    }, [playing, score, variant, cuts, stats.game, art]);
 
     async function toggle() {
         const audio = sound.current!;
@@ -175,13 +202,14 @@ function WinterPlayer({ variant, stats }: Recap) {
         } finally { setBusy(false); }
     }
 
-    return <section className="winter-recap" data-variant={variant}>
+    return <section data-ending={ending} className="winter-recap" data-variant={variant}>
         <audio ref={sound} src={import.meta.env.BASE_URL + 'rewind/' + score.file} preload="metadata"
             onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={finish} />
         <canvas ref={canvas} aria-hidden="true" />
         <progress ref={progress} max="1" value={0} aria-label="Просмотр итогов" />
         <header>Звон / 2026</header>
         {ending ? <div className="winter-prize">
+            <div className="winter-burst" aria-hidden="true" />
             <AwardModel model="snowflake" color="#91eaff" palette="ice" />
             <h2>Полярная звезда · 2026</h2>
             <p>{granted ? 'Награда в твоей коллекции' : busy ? 'Сохраняем просмотр…' : 'Спасибо за этот год!'}</p>

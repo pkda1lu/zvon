@@ -47,3 +47,46 @@
     .winter-recap[data-variant="1"] .winter-copy > * { animation-duration: .38s; }
 }
 @keyframes winter-rise { from { opacity: 0; transform: translateY(28px) skewY(4deg); filter: blur(7px); } }
+.winter-copy p { line-height: 1.45; text-wrap: pretty; }
+.winter-recap[data-ending="true"] > canvas { opacity: .24; }
+.winter-prize { position: relative; isolation: isolate; }
+.winter-burst {
+    position: absolute; inset: 0; pointer-events: none; z-index: -1;
+    background: radial-gradient(closest-side, #afefff88, #337ffa42 55%, transparent);
+}
+@media (min-width: 760px) {
+    .winter-copy { max-width: 60%; }
+}
+@media (max-width: 509px) and (min-height: 600px) {
+    .winter-copy { align-self: end; max-height: 58%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .winter-recap > canvas { transition: opacity .65s; }
+    .winter-recap .winter-prize { animation: none; }
+    .winter-burst::before, .winter-burst::after {
+        content: ""; position: absolute; left: 50%; top: 50%;
+        width: min(94vw, 65dvh); aspect-ratio: 1; border-radius: 50%;
+        animation: winter-flare 1.7s ease-out both;
+    }
+    .winter-burst::before {
+        background: repeating-conic-gradient(#ccfaff 0deg, transparent 2deg 15deg);
+        mask-image: radial-gradient(black, transparent 70%);
+    }
+    .winter-burst::after {
+        border: 2px solid #cefaff; box-shadow: 0 0 22px #8aefff, inset 0 0 25px #56beff;
+        animation-delay: .32s;
+    }
+    .winter-prize .award-model { animation: winter-unveil 1.55s cubic-bezier(.22,.7,.25,1) both; }
+    .winter-prize h2 { animation: winter-rise .7s .78s backwards; }
+    .winter-prize p { animation: winter-rise .7s 1.05s backwards; }
+}
+@keyframes winter-flare {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(.04); }
+    24% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(1.25) rotate(32deg); }
+}
+@keyframes winter-unveil {
+    0% { opacity: 0; transform: scale(.06) rotate(-105deg); filter: brightness(4) blur(10px); }
+    42% { opacity: 1; transform: scale(1.12) rotate(6deg); filter: brightness(1.8) drop-shadow(0 0 22px #96efff); }
+    100% { transform: scale(1); filter: brightness(1) drop-shadow(0 0 12px #80daff77); }
+}

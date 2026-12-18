@@ -1,4 +1,4 @@
-export function paintWinter(ctx, w, h, i, t, variant, pulse) {
+export function paintWinter(ctx, w, h, i, t, variant, pulse, art) {
  const {sin,cos,PI}=Math, tau=2*PI;
 function circle(x,y,r,color){
  ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=color;ctx.fill();
@@ -18,6 +18,29 @@ function draw(i,t){
   ctx.beginPath();
   for(let k=0;k<=steps;k++){const a=k*tau/steps;ctx.lineTo(...fn(a))}
   ctx.strokeStyle=color;ctx.lineWidth=size/r;ctx.stroke();
+ }
+ function portrait(person,x,y,size){
+  if(!person)return;
+  ctx.save();
+  ctx.globalCompositeOperation='source-over';
+  ctx.translate(x,y);
+  ctx.scale(size,size);
+  ctx.shadowColor=ink(12,75,.9);
+  ctx.shadowBlur=14;
+  circle(0,0,1.055,ink(12,87,1));
+  ctx.shadowBlur=0;
+  circle(0,0,1,'#19294a');
+  ctx.clip();
+  const img=person.image;
+  if(img.complete && img.naturalWidth){
+   const d=Math.min(img.naturalWidth,img.naturalHeight);
+   ctx.drawImage(img,(img.naturalWidth-d)/2,(img.naturalHeight-d)/2,d,d,-1,-1,2,2);
+  }else{
+   ctx.scale(.01,.01);
+   ctx.fillStyle='white';ctx.font='bold 102px Arial';
+   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(person.label,0,0);
+  }
+  ctx.restore();
  }
  if(i===0){
   ctx.rotate(-.5+t*.08);
@@ -54,12 +77,25 @@ function draw(i,t){
   ctx.globalCompositeOperation='lighter';
   for(let j=0;j<5;j++){const a=t*.22+j*.044;circle(.98*cos(a),.98*sin(a),.024-j*.004,ink(0,85,1-j*.16))}
  }else if(i===4){
-  ctx.rotate(-.45);circle(0,0,.26+.035*pulse,ink(0,75,.9));
-  for(let j=0;j<6;j++){
-   ctx.rotate(.35);const a=t*(.48+j*.07)+j;
-   curve(v=>[1.13*cos(v),(.22+j*.065)*sin(v)],ink(j*8,72,.51),1.35);
-   circle(1.13*cos(a),(.22+j*.065)*sin(a),.037+.006*j,ink(30,90,1));
+  const particles=[];
+  for(let j=0;j<3;j++){
+   const tilt=j*PI/3+.26*sin(t*.23), depth=.38+.14*sin(t*.32+j);
+   const point=a=>{
+    const u=.91*cos(a),v=depth*sin(a);
+    return [u*cos(tilt)-v*sin(tilt),u*sin(tilt)+v*cos(tilt)];
+   };
+   curve(point,ink(j*18,64,.18),6);
+   curve(point,ink(j*18,80,.72),1.4);
+   for(let k=0;k<2;k++){
+    const a=t*(.29+j*.042)+j*2+k*PI;
+    for(let n=1;n<22;n++)circle(...point(a-n*.029),.016,ink(j*18,76,.6-n*.026));
+    particles.push({person:art.members[j+3*k],pos:point(a),z:sin(a)});
+   }
   }
+  const core=ctx.createRadialGradient(-.08,-.09,0,0,0,.26);
+  core.addColorStop(0,'white');core.addColorStop(.55,ink(0,65,.95));core.addColorStop(1,ink(50,45,.1));
+  circle(0,0,.26+.025*pulse,core);
+  for(const dot of particles.sort((a,b)=>a.z-b.z))portrait(dot.person,...dot.pos,.145+.049*dot.z);
  }else if(i===5){
   for(let side of [-1,1]){
    ctx.save();ctx.translate(side*(.42+.1*cos(t)),side*.17*sin(t));ctx.rotate(side*.52);
@@ -68,6 +104,10 @@ function draw(i,t){
     curve(a=>[d*cos(a),d*sin(a)+.11*cos(3*a+j*.07+t*side)],ink(side*46,64,.28),1,76);
    }ctx.restore();
   }
+  art.pair.forEach((person,j)=>{
+   const side=j*2-1;
+   portrait(person,side*(.42+.1*cos(t)),side*.17*sin(t),.27+.015*pulse);
+  });
  }else if(i===7){
   ctx.rotate(-.16);
   for(let n=0;n<12;n++){
@@ -84,28 +124,24 @@ function draw(i,t){
   circle(.36,.09,.075+pulse*.03,ink(28,78,1));
   circle(.55,-.1,.075,ink(0,82,1));
  }else if(i===8){
-  for(let j=0;j<9;j++){
-   const a=t*.3+j*tau/9;
-   ctx.save();
-   ctx.translate(.79*cos(a),.79*sin(a));
-   ctx.rotate(a*.5);
-   ctx.beginPath();
-   ctx.roundRect(-.18,-.18,.36,.36,.08);
-   ctx.fillStyle=ink(j*7,60,.38);
-   ctx.fill();
-   ctx.lineWidth=.01;
-   ctx.strokeStyle=ink(j*7,84,.8);
-   ctx.stroke();
-   ctx.restore();
-  }
+  const radius=art.apps.length===1?.36:.74;
+  for(let n=0;n<3;n++)curve(a=>[radius*cos(a),radius*sin(a)*(.76+n*.04)],ink(n*22,80,.4));
+  art.apps.forEach((person,j)=>{
+   const a=t*.24+j*tau/art.apps.length;
+   const size=Math.min(.29,1.65/art.apps.length);
+   portrait(person,radius*cos(a),radius*.8*sin(a),size*(1+.14*sin(a)+.045*pulse));
+  });
  }else{
   for(let j=0;j<180;j++){
    const a=j*2.4+t*.04,d=.18+((j*.613+t*.13)%1)**2*1.42;
    ctx.save();ctx.rotate(a);ctx.fillStyle=ink(j%82,79,.36+.5*sin(j)**2);
    ctx.fillRect(d,0,d*.095,.007);ctx.restore();
   }
-  ctx.rotate(-.13);ctx.scale(.01,.01);ctx.font='italic 900 115px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillStyle=ink(5,87,.9);ctx.fillText('Z',0,0);
+  const size=.47+.025*pulse;
+  ctx.rotate(.09*sin(t*.45));
+  ctx.globalCompositeOperation='source-over';
+  ctx.shadowColor=ink(0,70,.95);ctx.shadowBlur=24;
+  if(art.logo.complete && art.logo.naturalWidth)ctx.drawImage(art.logo,-size,-size,size*2,size*2);
  }
  ctx.restore();
 }

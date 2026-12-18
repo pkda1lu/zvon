@@ -44,9 +44,14 @@ async function winterRecap(userId, timeZone, gameStats = []) {
   const [communities, chats] = await Promise.all([
     Server.find({ _id: { $in: [...servers.keys()] }, 'members.user': userId }).select('name icon').lean(),
     DirectMessage.find({ _id: { $in: [...calls.keys()] }, participants: userId, isGroup: { $ne: true }, isModeration: { $ne: true } })
-      .select('participants').populate('participants', 'username displayName').lean()
+      .select('participants').populate('participants', 'username displayName avatar').lean()
   ]);
   const best = communities.sort((a,b) => servers.get(String(b._id)) - servers.get(String(a._id)))[0];
+  const roster = best && await Server.findOne({ _id: best._id, 'members.user': userId })
+    .select({ members: { $slice: 7 }, name: 1 })
+    .populate('members.user', 'avatar username displayName').lean();
+  const members = (roster?.members || []).filter(m => m.user && String(m.user._id) !== String(userId))
+    .slice(0, 6).map(m => ({ name: m.user.displayName || m.user.username, avatar: m.avatar || m.user.avatar }));
   const chat = chats.filter(item => item.participants.length === 2)
     .sort((a,b) => calls.get(String(b._id)) - calls.get(String(a._id)))[0];
   const friend = chat?.participants.find(person => String(person._id) !== String(userId));
@@ -55,8 +60,8 @@ async function winterRecap(userId, timeZone, gameStats = []) {
   return {
     apps, game,
     messages, seconds, longest,
-    server: best && { name: best.name, icon: best.icon, seconds: servers.get(String(best._id)) },
-    contact: friend && { name: friend.displayName || friend.username, seconds: calls.get(String(chat._id)) }
+    server: best && { name: best.name, icon: best.icon, members, seconds: servers.get(String(best._id)) },
+    contact: friend && { icon: friend.avatar, name: friend.displayName || friend.username, seconds: calls.get(String(chat._id)) }
   };
 }
 
