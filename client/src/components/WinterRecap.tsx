@@ -7,7 +7,25 @@ import AwardModel from './AwardModel';
 import { createPortal } from 'react-dom';
 import { getFullUrl } from '../utils/avatar';
 import { paintWinter } from './winterMotion';
+import { glass } from '../vendor/liquid-glass/liquid-glass.mjs';
+import { musicLevel } from './winterAudio';
 import './WinterRecap.css';
+
+// Keep the library's DOM separate from the text React updates during playback.
+function GlassSurface() {
+    const layer = useRef<HTMLSpanElement>(null);
+    useEffect(() => {
+        const node = layer.current!;
+        const pane = glass(node, {
+            type: 'panel', profile: 'soft', bezel: 12, depth: 22, gap: 7,
+            tint: 'rgba(25,35,59,.34)', blur: 3, shine: .75, side: .16,
+            source: node.closest('.winter-screen')?.querySelector('.winter-recap > canvas')
+        });
+        return () => pane.destroy();
+    }, []);
+    return <span aria-hidden="true" className="winter-glass" ref={layer} />;
+}
+
 
 const scores = [
     { file: 'rewards1.mp3', cuts: [0, 10.66, 21.33, 42.66, 53.33, 69.33, 90.66], beat: 2 / 3 },
@@ -93,7 +111,7 @@ export default function WinterRecap({ onClose }: { onClose: () => void }) {
         return () => view.close();
     }, []);
     return createPortal(<dialog className="winter-screen" ref={dialog} onCancel={onClose} aria-label="Итоги 2026">
-        <button className="winter-close" aria-label="Закрыть итоги" onClick={onClose}>×</button>
+        <button className="winter-close" aria-label="Закрыть итоги" onClick={onClose}><GlassSurface />×</button>
         <RecapLoader />
     </dialog>, document.body);
 }
@@ -176,7 +194,7 @@ function WinterPlayer({ variant, stats }: Recap) {
 
     useEffect(() => {
         const audio = sound.current!;
-        if (!video.current) return;
+        if (!video.current) { audio.volume = musicLevel; return; }
         const clip = video.current;
         const start = cuts[6];
         const fadeOutSeconds = 1.5;
@@ -188,9 +206,9 @@ function WinterPlayer({ variant, stats }: Recap) {
             if (t < start - fadeOutSeconds) {
                 consumed.current = false;
                 restoreAt.current = -1;
-                audio.volume = 1;
+                audio.volume = musicLevel;
             } else if (!consumed.current && !clip.error && !audio.paused) {
-                audio.volume = Math.min(1, Math.max(0, (start - t) / fadeOutSeconds));
+                audio.volume = musicLevel * Math.min(1, Math.max(0, (start - t) / fadeOutSeconds));
                 if (t >= start && t < hold) {
                     consumed.current = true;
                     active.current = true;
@@ -201,10 +219,10 @@ function WinterPlayer({ variant, stats }: Recap) {
                     clip.play().catch(() => {
                         if (!audio.paused || audio.currentTime >= hold) leaveMovie();
                     });
-                } else if (t >= hold) audio.volume = 1;
+                } else if (t >= hold) audio.volume = musicLevel;
             } else if (restoreAt.current >= 0) {
-                audio.volume = Math.min(1, Math.max(0, t - restoreAt.current));
-            } else if (clip.error && !active.current) audio.volume = 1;
+                audio.volume = musicLevel * Math.min(1, Math.max(0, t - restoreAt.current));
+            } else if (clip.error && !active.current) audio.volume = musicLevel;
             if (active.current) {
                 if (t >= hold) audio.pause();
                 const remaining = Number.isFinite(clip.duration) ? clip.duration - clip.currentTime : 1;
@@ -336,17 +354,17 @@ function WinterPlayer({ variant, stats }: Recap) {
             src={import.meta.env.BASE_URL + 'videos_awwards/' + movie} preload="auto" playsInline
             onEnded={leaveMovie} onError={leaveMovie} />}
         <progress ref={progress} max="1" value={0} aria-label="Просмотр итогов" />
-        <header>Звон / 2026</header>
+        <header><GlassSurface />Звон / 2026</header>
         {ending ? <div className="winter-prize">
             <div className="winter-burst" aria-hidden="true" />
             <AwardModel model="snowflake" color="#91eaff" palette="ice" />
-            <h2>Полярная звезда · 2026</h2>
+            <h2><GlassSurface />Полярная звезда · 2026</h2>
             <p>{granted ? 'Награда в твоей коллекции' : busy ? 'Сохраняем просмотр…' : 'Спасибо за этот год!'}</p>
         </div> : <div className="winter-copy" key={scene} aria-live="polite">
             {scene === 4 && stats.server?.icon && <img className="winter-icon" src={getFullUrl(stats.server.icon) || undefined} alt="" onError={e => e.currentTarget.hidden = true} />}
             {scene === 6 && stats.game?.image && <img className="winter-icon" src={getFullUrl(stats.game.image) || undefined} alt="" onError={e => e.currentTarget.hidden = true} />}
             <strong>{scenes[scene][0]}</strong><em style={scene === scenes.length - 1 ? { color: orbit.color, fontSize: 'clamp(24px, 6cqw, 70px)' } : undefined}>{scenes[scene][1]}</em>
-            <p>{scenes[scene][2]}</p>
+            <p><GlassSurface />{scenes[scene][2]}</p>
             {scene === scenes.length - 2 && !!stats.apps?.length && <div className="winter-apps">
                 {stats.apps.map((app, index) => <span key={index}>
                     {app.avatar && <img src={getFullUrl(app.avatar) || undefined} alt="" onError={e => e.currentTarget.hidden = true} />}
@@ -363,10 +381,11 @@ function WinterPlayer({ variant, stats }: Recap) {
                 ...(stats.apps?.length ? [['Мини-приложений', String(stats.apps.length)]] : [])
             ]} onClose={() => setSharing(false)} />}
         <footer>
-            {ending && <button className="settings-btn" onClick={() => setSharing(true)}>Скачать итоги года</button>}
-            {inMovie && <button type="button" className="settings-btn" onClick={leaveMovie}>Пропустить видео</button>}
+            {ending && <button className="winter-action" onClick={() => setSharing(true)}><GlassSurface />Скачать итоги года</button>}
+            {inMovie && <button type="button" className="winter-action" onClick={leaveMovie}><GlassSurface />Пропустить видео</button>}
             <span role="status">{error}</span>
-            <button type="button" className="settings-btn" disabled={busy} onClick={ending && error ? finish : toggle}>
+            <button type="button" className="winter-action" disabled={busy} onClick={ending && error ? finish : toggle}>
+                <GlassSurface />
                 {ending ? error ? 'Повторить' : 'Сначала' : playing ? 'Пауза' : started ? 'Продолжить' : 'Смотреть со звуком'}
             </button>
         </footer>

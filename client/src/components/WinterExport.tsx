@@ -1,3 +1,4 @@
+import { musicLevel } from './winterAudio';
 import React, { useEffect, useRef, useState } from 'react';
 import { glassPanel } from './winterGlass';
 import { saveBlob } from '../utils/transfers';
@@ -210,8 +211,9 @@ async function movie(base: HTMLCanvasElement, props: Props, signal: AbortSignal,
             }, { once: true });
             recorder.start();
             const start = audio.currentTime;
-            gain.gain.setValueAtTime(0, start).linearRampToValueAtTime(.9, start+.3)
-                .setValueAtTime(.9, start+lengthSeconds-.75).linearRampToValueAtTime(0, start+lengthSeconds);
+            const volume = .9 * musicLevel;
+            gain.gain.setValueAtTime(0, start).linearRampToValueAtTime(volume, start+.3)
+                .setValueAtTime(volume, start+lengthSeconds-.75).linearRampToValueAtTime(0, start+lengthSeconds);
             source.onended = () => { if (recorder.state !== 'inactive') recorder.stop(); };
             source.start(start, props.offset, lengthSeconds);
             function tick() {

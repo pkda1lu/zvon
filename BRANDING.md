@@ -1,4 +1,3 @@
-
 # Инструкция по настройке брендинга (Zvon / MAXCORD)
 
 Проект подготовлен к работе с двумя брендами: **Zvon** (основной) и **MAXCORD**.
@@ -15,16 +14,20 @@
 Все новые ассеты для MAXCORD необходимо поместить в папку `client/public/maxcord/`.
 
 1. **Логотип для Landing Page**: `client/public/maxcord/logo.png`
-2. **Иконка (Favicon/Градиент)**: `client/public/maxcord/icon.png`
-3. **Белая иконка**: `client/public/maxcord/trans.png`
+2. **Иконка (Favicon/Градиент)**: `client/public/maxcord/logo.png`
+3. **Белая иконка**: `client/public/maxcord/logo-trans.png`
 
 ## Настройка иконок в приложении
 В настройках профиля для MAXCORD доступны:
-- **Градиент** (файл `maxcord/icon.png`)
-- **Белый** (файл `maxcord/trans.png`)
+- **Градиент** (файл `maxcord/logo.png`)
+- **Белый** (файл `maxcord/logo-trans.png`)
+
+## Итоги 2026
+
+В PNG и MP4 используется логотип `client/public/zvonlogonew.png`. Общая отрисовка карточки находится в `client/src/components/WinterExport.tsx`. После замены логотипа проверьте оба формата экспорта.
 
 ## Почта (Email)
-Письма отправляются с сервера `zvonserver.ru`, но их содержимое автоматически брендируется.
+Адрес поддержки — [support@mail.zvonserver.ru](mailto:support@mail.zvonserver.ru). Письма отправляются с сервера `zvonserver.ru`, но их содержимое автоматически брендируется.
 - Если регистрация/вход происходит через `maxcord.fun`, в письме будет написано "Добро пожаловать в MAXCORD" и т.д.
 - Все ссылки и системные адреса остаются общими для сохранения связности данных.
 

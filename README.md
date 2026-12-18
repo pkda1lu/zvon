@@ -1,142 +1,66 @@
-# <img src="client/public/icon.png" width="48" align="center" /> Zvon
+# <img src="client/public/zvonlogonew.png" width="48" align="center" alt="" /> Звон 3.4.3
 
-**Zvon** — это современная и высокопроизводительная коммуникационная платформа реального времени, вдохновленная Discord, но с упором на премиальный дизайн и расширенные возможности аудио-захвата.
+Звон объединяет личные и групповые чаты, голосовые каналы и видеозвонки. Соберите друзей на сервере, покажите игру со звуком или откройте мини-приложение прямо во время разговора.
 
-[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)](https://github.com/pkda1lu/zvon/releases)
-[![Tauri](https://img.shields.io/badge/platform-Tauri-brightgreen.svg)](https://tauri.app/)
-[![Technologies](https://img.shields.io/badge/stack-MERN%20+%20Socket.io-orange.svg)](https://socket.io/)
+[Скачать для Windows x64](https://github.com/pkda1lu/zvon/releases/download/v3.4.3/Zvon_3.4.3_x64-setup.exe) · [Что нового](docs/releases/v3.4.3.md) · [Все функции](FEATURES.md)
 
----
+## Итоги 2026
 
-## ✨ Ключевые особенности
+Откройте **Настройки → Итоги 2026**. Звон покажет, сколько времени вы провели в голосе, где общались чаще всего и какая планета стала символом вашего года. После полного просмотра верхняя кнопка исчезнет. Раздел в настройках останется.
 
-### 💬 Сообщения и Серверы
-- **Real-time Messaging**: Мгновенный обмен сообщениями через WebSockets.
-- **Гибкая структура**: Серверы, категории, текстовые и голосовые каналы.
-- **Двухфакторная аутентификация (2FA)**: Защита аккаунта по Email.
-- **Система ролей**: Гибкие уровни доступа.
-- **Значки профиля**: Коллекционные бейджи (Dev, Premium, Gamer и др.).
+На экране Полярной звезды нажмите **Скачать итоги года**, чтобы сохранить вертикальную карточку PNG или 12-секундное видео MP4 с музыкой. Оба формата имеют разрешение 1080 × 1920. Если браузер не поддерживает запись MP4, можно скачать PNG.
 
-### 🎙️ Голос и Видео
-- **Voice Channels**: Кристально чистый звук с встроенным подавлением шума.
-- **Screen Sharing**: Демонстрация экрана с **захватом системного аудио** (через нативный модуль C++).
-- **WebRTC**: Надежные прямые соединения для минимальной задержки.
+## Устройство проекта
 
-### 💻 Desktop Experience
-- **Auto-Updater**: Профессиональное окно обновления с уникальной анимацией.
-- **Deep Linking**: Поддержка протокола `zvon://` для открытия инвайтов прямо в приложении.
-- **Tray & Notifications**: Полная интеграция с системным треем и уведомлениями Windows.
+| Каталог | Назначение |
+| --- | --- |
+| [client/src](client/src) | Интерфейс на React и TypeScript, сборка через Vite |
+| [client/src-tauri](client/src-tauri) | Клиент для Windows на Rust, Tauri 2 и WebView2 |
+| [server](server) | API на Node.js и Express, MongoDB, Socket.IO |
+| [bot-example](bot-example) | Пример бота |
+| [docs](docs) | Интеграции, сборка и выпуск обновлений |
 
-### 🎨 Премиальный UI и Экосистема
-- **Liquid Glass Design**: Премиальный интерфейс с эффектами размытия и анимациями.
-- **Mini-Apps & Bots**: Платформа для интеграции сторонних веб-приложений и чат-ботов прямо в интерфейс.
-- **Vlyne ID**: Единый вход для всех проектов экосистемы Vlyne — аккаунт Zvon и есть Vlyne ID
-  (OAuth 2.1 / OpenID Connect, см. [docs/vlyne-id.md](docs/vlyne-id.md)).
-- **Landing Page**: Современная стартовая страница с 3D-графикой.
-- **Documentation**: Раздел для разработчиков с описанием Bot API.
-- **Dark Mode**: Фирменная темная тема.
+## Локальный запуск
 
----
+Понадобятся Git, Node.js 22.12 или новее в ветке 22, npm и MongoDB. Для звонков и отправки писем настройте соответствующие сервисы в окружении сервера.
 
-## 🧩 Мини-приложения (Mini-Apps)
+Склонируйте проект и установите серверные зависимости.
 
-Zvon поддерживает запуск внешних веб-приложений в виде плавающих окон внутри интерфейса. Это позволяет пользователям играть в игры, использовать утилиты или смотреть контент, не прерывая общение.
+```bash
+git clone https://github.com/pkda1lu/zvon.git
+cd zvon/server
+npm install
+cp .env.example .env
+```
 
-### 📝 Требования к разработке
-При создании мини-приложения для Zvon необходимо учитывать следующие технические особенности:
+В `server/.env` задайте `PORT`, `MONGODB_URI` и собственный `JWT_SECRET`. Затем выполните `npm run dev`.
 
-1. **CSP и X-Frame-Options**: 
-   > ⚠️ **ВАЖНО:** Сайт, на котором размещено ваше мини-приложение, **НЕ ДОЛЖЕН** блокировать возможность встраивания через `iframe`. Убедитесь, что заголовки `X-Frame-Options` не установлены в `DENY` или `SAMEORIGIN` (если домены различаются), а политика `Content-Security-Policy` (директива `frame-ancestors`) разрешает встраивание на доменах Zvon.
+Во втором терминале из корня репозитория запустите веб-клиент.
 
-2. **Адаптивность**: Приложение должно корректно отображаться в небольших плавающих окнах с возможностью изменения размера.
-3. **Безопасность**: Используйте только HTTPS-протокол для работы ваших приложений.
-
----
-
-## 🚀 Стек технологий
-
-| Модуль | Технологии |
-| :--- | :--- |
-| **Frontend** | React, TypeScript, Vite, Vanilla CSS, WebRTC |
-| **Backend** | Node.js, Express, MongoDB (Mongoose), JWT |
-| **Real-time** | Socket.io |
-| **Desktop** | Tauri 2 (Rust, WebView2) |
-| **Инфраструктура** | PM2, Nginx, Let's Encrypt |
-
----
-
-## 🛠️ Быстрый старт
-
-### Требования
-- Node.js 18+
-- MongoDB 6.0+
-- Git
-
-### Установка
-
-1. **Клонируйте репозиторий:**
-   ```bash
-   git clone https://github.com/pkda1lu/zvon.git
-   cd zvon
-   ```
-
-2. **Настройка сервера:**
-   ```bash
-   cd server
-   npm install
-   cp .env.example .env # Настройте PORT, MONGODB_URI и JWT_SECRET
-   npm run dev
-   ```
-
-3. **Настройка клиента (Браузерная версия):**
-   ```bash
-   cd client
-   npm install
-   npm run dev
-   ```
-
-4. **Запуск десктопной версии (Tauri):**
-   ```bash
-   cd client
-   npm run tauri:dev
-   ```
-
----
-
-## 📦 Сборка и Деплой
-
-### Сборка Windows приложения
 ```bash
 cd client
-npm run tauri:build
-```
-Инсталлер будет доступен в папке `client/src-tauri/target/release/bundle/nsis`.
-Выпуск релиза и переход пользователей с Electron — в [docs/desktop-tauri.md](./docs/desktop-tauri.md).
-
-### Деплой на VPS
-Подробная инструкция по деплою (Nginx, PM2, SSL) находится в файле [VPS_DEPLOYMENT.md](./VPS_DEPLOYMENT.md).
-
----
-
-## 📂 Структура проекта
-
-```text
-zvon/
-├── client/           # React (Frontend) + настольная оболочка
-│   ├── src/          # Исходный код UI
-│   ├── src-tauri/    # Настольный клиент на Tauri (Rust)
-│   └── public/       # Статические ресурсы; electron.js — переходная версия 2.9
-├── server/           # Node.js + Express (Backend)
-│   ├── models/       # Схемы данных MongoDB
-│   ├── routes/       # API Эндпоинты
-│   └── uploads/      # Хранилище пользовательских файлов
-└── sounds/           # Системные звуки приложения
+npm install
+cp .env.example .env
+npm run dev
 ```
 
----
+Проверьте, что адрес API в `client/.env` указывает на ваш сервер. Для разработки настольной версии остановите веб-клиент и запустите `npm run tauri:dev` из каталога `client`.
 
-## 📄 Лицензия
+## Сборка для Windows
 
-Проект распространяется под лицензией MIT. Разработано с страстью к качественной связи.
+После настройки [окружения Tauri](docs/desktop-tauri.md) выполните в каталоге `client` команду `npm run tauri:build`. Установщик появится в `client/src-tauri/target/release/bundle/nsis`. Подпись и подготовка файлов автообновления описаны в том же руководстве.
 
-**Автор:** [pkda1lu](https://github.com/pkda1lu)
+## Для разработчиков
+
+Мини-приложения открываются в изменяемом по размеру окне. Размещайте их по HTTPS и проверьте, что правила `frame-ancestors` и `X-Frame-Options` разрешают встраивание в нужный клиент Звона.
+
+- [Вход через VLyne ID](docs/vlyne-id.md)
+- [Интеграция с играми](docs/game-integration.md)
+- [Награды](docs/awards.md)
+- [Брендинг](BRANDING.md)
+- [Участие в разработке](CONTRIBUTING.md)
+- [Сообщить об уязвимости](SECURITY.md)
+
+## Лицензия
+
+Код Звона распространяется по [лицензии MIT](LICENSE). Автор проекта — [pkda1lu](https://github.com/pkda1lu). Для [Liquid Glass и шрифта Manrope](client/public/licenses) и [карт планет](client/public/rewind/planets/CREDITS.txt) действуют указанные в проекте условия.
