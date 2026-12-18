@@ -17,6 +17,15 @@ type Portrait = { name: string; avatar?: string };
 type Favorite = { members?: Portrait[]; icon?: string; name: string; seconds: number };
 type Recap = { variant: number; stats: { apps?: { name: string; avatar?: string }[]; game?: { name: string; image?: string; totalSeconds: number }; messages: number; seconds: number; longest: number; server?: Favorite; contact?: Favorite } };
 
+function gameMovie(name = '') {
+    const key = name.toLowerCase().replace(/[^a-z0-9а-я]/g, '');
+    if (/^(dota2|дота2)$/.test(key)) return 'Dota2.web.mp4';
+    if (/^(minecraft|майнкрафт)/.test(key)) return 'Minecraft.web.mp4';
+    if (/^(roblox|robloxplayer|роблокс)$/.test(key)) return 'Roblox.web.mp4';
+    if (/^(rust|rustclient|раст)$/.test(key)) return 'rust.web.mp4';
+    if (/^(warthunder|вартандер)$/.test(key)) return 'WarThunder.web.mp4';
+}
+
 function duration(seconds: number) {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor(seconds / 60) % 60;
@@ -143,6 +152,76 @@ function WinterPlayer({ variant, stats }: Recap) {
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
 
+    const movie = gameMovie(stats.game?.name);
+    const video = useRef<HTMLVideoElement>(null);
+    const [inMovie, setInMovie] = useState(false);
+    const active = useRef(false);
+    const consumed = useRef(false);
+    const restoreAt = useRef(-1);
+
+    function leaveMovie() {
+        if (!active.current) return;
+        active.current = false;
+        setInMovie(false);
+        const clip = video.current!;
+        clip.pause();
+        const audio = sound.current!;
+        restoreAt.current = audio.currentTime;
+        audio.volume = 0;
+        audio.muted = false;
+        if (playing) audio.play().catch(() => setPlaying(false));
+    }
+
+    useEffect(() => {
+        const audio = sound.current!;
+        if (!video.current) return;
+        const clip = video.current;
+        const start = cuts[6];
+        const hold = cuts[7] - 1.5;
+        let frame = 0;
+        function sync() {
+            cancelAnimationFrame(frame);
+            const t = audio.currentTime;
+            if (t < start - 1) {
+                consumed.current = false;
+                restoreAt.current = -1;
+                audio.volume = 1;
+            } else if (!consumed.current && !clip.error && !audio.paused) {
+                audio.volume = Math.max(0, start - t);
+                if (t >= start && t < hold) {
+                    consumed.current = true;
+                    active.current = true;
+                    setInMovie(true);
+                    audio.muted = true;
+                    clip.currentTime = 0;
+                    clip.volume = 0;
+                    clip.play().catch(() => {
+                        if (!audio.paused || audio.currentTime >= hold) leaveMovie();
+                    });
+                } else if (t >= hold) audio.volume = 1;
+            } else if (restoreAt.current >= 0) {
+                audio.volume = Math.min(1, Math.max(0, t - restoreAt.current));
+            } else if (clip.error && !active.current) audio.volume = 1;
+            if (active.current) {
+                if (t >= hold) audio.pause();
+                const remaining = Number.isFinite(clip.duration) ? clip.duration - clip.currentTime : 1;
+                clip.style.opacity = String(Math.max(0, Math.min(1, remaining / .55)));
+                clip.volume = Math.max(0, Math.min(1, clip.currentTime / .45, remaining / .75));
+            }
+            if (!audio.paused || (active.current && !clip.paused)) frame = requestAnimationFrame(sync);
+        }
+        audio.addEventListener('timeupdate', sync);
+        audio.addEventListener('play', sync);
+        clip.addEventListener('play', sync);
+        sync();
+        return () => {
+            cancelAnimationFrame(frame);
+            audio.removeEventListener('timeupdate', sync);
+            audio.removeEventListener('play', sync);
+            clip.removeEventListener('play', sync);
+        };
+    }, [cuts, playing]);
+
     useEffect(() => {
         const audio = sound.current!;
         const surface = canvas.current!;
@@ -168,7 +247,7 @@ function WinterPlayer({ variant, stats }: Recap) {
                     surface.height = Math.round(height * scale);
                     ctx.setTransform(scale, 0, 0, scale, 0, 0);
                 }
-                const artwork = index === cuts.length - 1 ? 6 : index >= 6 ? (stats.game && index === 6 ? 7 : 8) : index;
+                const artwork = index === 6 && movie && (inMovie || consumed.current) ? -1 : index === cuts.length - 1 ? 6 : index >= 6 ? (stats.game && index === 6 ? 7 : 8) : index;
                 const remaining = ((cuts[index + 1] ?? audio.duration) - time) / score.beat;
                 const fade = reduced || !Number.isFinite(remaining) ? 1 : Math.max(0, Math.min(1, remaining));
                 surface.parentElement?.style.setProperty('--winter-fade', String(fade));
@@ -194,10 +273,25 @@ function WinterPlayer({ variant, stats }: Recap) {
         observer.observe(surface);
         tick();
         return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-    }, [playing, score, variant, cuts, stats.game, art]);
+    }, [playing, score, variant, cuts, stats.game, art, inMovie, movie]);
 
     async function toggle() {
         const audio = sound.current!;
+        if (active.current) {
+            const clip = video.current!;
+            if (!clip.paused) {
+                clip.pause();
+                audio.pause();
+                setPlaying(false);
+            } else {
+                setPlaying(true);
+                try {
+                    await clip.play();
+                    if (active.current && audio.currentTime < cuts[7] - 1.5) await audio.play();
+                } catch { leaveMovie(); }
+            }
+            return;
+        }
         if (!audio.paused) return audio.pause();
         setBusy(true);
         setError('');
@@ -228,9 +322,12 @@ function WinterPlayer({ variant, stats }: Recap) {
 
     return <section data-ending={ending} className="winter-recap" data-variant={variant}>
         <audio ref={sound} src={import.meta.env.BASE_URL + 'rewind/' + score.file} preload="metadata"
-            onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={finish} />
+            onPlay={() => setPlaying(true)} onPause={() => { if (!active.current) setPlaying(false); }} onEnded={finish} />
         <canvas ref={canvas} aria-hidden="true" />
         {!ending && scene === scenes.length - 1 && <Orbit planet={orbit.id} color={orbit.color} audio={sound} start={cuts[cuts.length - 1]} />}
+        {movie && <video ref={video} className="winter-game-video" hidden={!inMovie}
+            src={import.meta.env.BASE_URL + 'videos_awwards/' + movie} preload="auto" playsInline
+            onEnded={leaveMovie} onError={leaveMovie} />}
         <progress ref={progress} max="1" value={0} aria-label="Просмотр итогов" />
         <header>Звон / 2026</header>
         {ending ? <div className="winter-prize">
@@ -251,6 +348,7 @@ function WinterPlayer({ variant, stats }: Recap) {
             </div>}
         </div>}
         <footer>
+            {inMovie && <button type="button" className="settings-btn" onClick={leaveMovie}>Пропустить видео</button>}
             <span role="status">{error}</span>
             <button type="button" className="settings-btn" disabled={busy} onClick={ending && error ? finish : toggle}>
                 {ending ? error ? 'Повторить' : 'Сначала' : playing ? 'Пауза' : started ? 'Продолжить' : 'Смотреть со звуком'}

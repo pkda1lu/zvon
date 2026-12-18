@@ -157,7 +157,7 @@ function draw(i,t){
   ctx.fillRect(u*w,0,w/140+1,y);
  }
  ctx.restore();
- draw(i,t);
+ if(i>=0)draw(i,t);
  for(let layer=0;layer<2;layer++){
   for(let tree=0;tree<40;tree++){
    const x=(tree*0.027-.02)*w;

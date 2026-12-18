@@ -117,3 +117,23 @@
 @media (min-width: 510px) and (max-width: 759px), (max-width: 509px) and (max-height: 599px) {
     .winter-orbit ~ .winter-copy { max-width: 55%; }
 }
+.winter-game-video:not([hidden]) {
+    display: block; position: absolute; top: 50%; right: 4%; transform: translateY(-50%);
+    width: 49%; max-height: 65dvh; object-fit: contain; border-radius: clamp(12px, 2vw, 32px);
+    box-shadow: 0 0 0 1px #ddfaff47, 0 24px 80px #02061dcc, 0 0 50px #74beff30;
+    pointer-events: none;
+}
+.winter-game-video:not([hidden]) ~ .winter-copy { max-width: 44%; }
+.winter-game-video:not([hidden]) ~ .winter-copy :is(strong,em) { font-size: clamp(24px, 6.4cqw, 80px); }
+.winter-game-video:not([hidden]) ~ footer span:empty { display: none; }
+@media (max-aspect-ratio: 1/1) {
+    .winter-game-video:not([hidden]) { width: 90%; right: 5%; top: 29%; max-height: 32dvh; }
+    .winter-game-video:not([hidden]) ~ .winter-copy { align-self: end; max-width: 100%; max-height: 49%; }
+    .winter-game-video:not([hidden]) ~ .winter-copy .winter-icon { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .winter-game-video:not([hidden]) { animation: winter-game-enter .65s ease-out backwards; }
+}
+@keyframes winter-game-enter {
+    from { opacity: 0; transform: translateY(-44%) scale(.91); filter: blur(8px); }
+}
