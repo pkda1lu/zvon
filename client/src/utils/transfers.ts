@@ -97,7 +97,7 @@ export async function uploadFiles<T = any>(
 }
 
 /** Сохранить Blob как файл через обычную ссылку скачивания. */
-const saveBlob = (blob: Blob, filename: string) => {
+export const saveBlob = (blob: Blob, filename: string) => {
     const href = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = href;

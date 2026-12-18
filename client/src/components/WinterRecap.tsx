@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { useAuth } from '../contexts/AuthContext';
+import WinterExport from './WinterExport';
 import Orbit from './WinterOrbit';
 import AwardModel from './AwardModel';
 import { createPortal } from 'react-dom';
@@ -147,6 +148,7 @@ function WinterPlayer({ variant, stats }: Recap) {
     const [scene, setScene] = useState(0);
     const [playing, setPlaying] = useState(false);
     const [started, setStarted] = useState(false);
+    const [sharing, setSharing] = useState(false);
     const [ending, setEnding] = useState(false);
     const [granted, setGranted] = useState(false);
     const [error, setError] = useState('');
@@ -177,17 +179,18 @@ function WinterPlayer({ variant, stats }: Recap) {
         if (!video.current) return;
         const clip = video.current;
         const start = cuts[6];
+        const fadeOutSeconds = 1.5;
         const hold = cuts[7] - 1.5;
         let frame = 0;
         function sync() {
             cancelAnimationFrame(frame);
             const t = audio.currentTime;
-            if (t < start - 1) {
+            if (t < start - fadeOutSeconds) {
                 consumed.current = false;
                 restoreAt.current = -1;
                 audio.volume = 1;
             } else if (!consumed.current && !clip.error && !audio.paused) {
-                audio.volume = Math.max(0, start - t);
+                audio.volume = Math.min(1, Math.max(0, (start - t) / fadeOutSeconds));
                 if (t >= start && t < hold) {
                     consumed.current = true;
                     active.current = true;
@@ -347,7 +350,16 @@ function WinterPlayer({ variant, stats }: Recap) {
                 </span>)}
             </div>}
         </div>}
+        {sharing && <WinterExport orbit={orbit} track={score.file} offset={score.cuts[1]}
+            rows={[
+                ['В голосе', duration(stats.seconds)],
+                ['Сообщений', stats.messages.toLocaleString('ru-RU')],
+                ['Самая долгая сессия', duration(stats.longest)],
+                ...(stats.game ? [['Игра № 1', stats.game.name]] : []),
+                ...(stats.apps?.length ? [['Мини-приложений', String(stats.apps.length)]] : [])
+            ]} onClose={() => setSharing(false)} />}
         <footer>
+            {ending && <button className="settings-btn" onClick={() => setSharing(true)}>Скачать итоги года</button>}
             {inMovie && <button type="button" className="settings-btn" onClick={leaveMovie}>Пропустить видео</button>}
             <span role="status">{error}</span>
             <button type="button" className="settings-btn" disabled={busy} onClick={ending && error ? finish : toggle}>

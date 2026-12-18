@@ -137,3 +137,24 @@
 @keyframes winter-game-enter {
     from { opacity: 0; transform: translateY(-44%) scale(.91); filter: blur(8px); }
 }
+.winter-export {
+    margin: auto; padding: clamp(16px, 3vw, 36px); border: 1px solid #bdeaff30; border-radius: 28px;
+    background: radial-gradient(ellipse at 10% 10%, #223555, #090e20 70%); color: white;
+    max-width: 92vw; max-height: 92dvh; box-sizing: border-box; overflow: auto;
+}
+.winter-export[open] { display: flex; align-items: center; gap: clamp(20px,4vw,48px); }
+.winter-export::backdrop { background: #020512de; backdrop-filter: blur(12px); }
+.winter-export canvas { width: min(36vw, 43dvh, 360px); height: auto; border-radius: 18px; box-shadow: 0 12px 38px #0006; }
+.winter-export > div { max-width: 310px; }
+.winter-export small { letter-spacing: .16em; color: #a4efff; }
+.winter-export h2 { margin: 14px 0; font-size: clamp(24px, 3vw, 34px); line-height: 1.07; }
+.winter-export p { font-size: 15px; color: #becde4; margin: 14px 0; }
+.winter-export button { width: 100%; margin-top: 8px; padding: 14px; border-radius: 14px; border: 1px solid #ffffff20; background: #ffffff10; color: white; font-weight: 700; cursor: pointer; }
+.winter-export button:first-of-type { background: #afeaff; color: #091229; }
+.winter-export button:last-child { background: transparent; border: none; }
+.winter-export button:hover { filter: brightness(1.15); }
+.winter-export button:disabled { opacity: .58; cursor: default; }
+@media (max-width: 620px) {
+    .winter-export[open] { flex-direction: column; }
+    .winter-export canvas { width: min(53vw, 23dvh); }
+}
