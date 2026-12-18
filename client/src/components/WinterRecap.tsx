@@ -3,16 +3,17 @@ import axios from 'axios';
 import { useAuth } from '../contexts/AuthContext';
 import AwardModel from './AwardModel';
 import { createPortal } from 'react-dom';
+import { getFullUrl } from '../utils/avatar';
 import { paintWinter } from './winterMotion';
 import './WinterRecap.css';
 
 const scores = [
-    { file: 'rewards1.mp3', title: 'Северное сияние', cuts: [0, 10.66, 21.33, 42.66, 53.33, 69.33, 90.66], beat: 2 / 3 },
-    { file: 'rewards2.m4a', title: 'Неоновая метель', cuts: [0, 10.8, 20.4, 33.6, 53.6, 73.6, 81.6], beat: 0.4 },
+    { file: 'rewards1.mp3', cuts: [0, 10.66, 21.33, 42.66, 53.33, 69.33, 90.66], beat: 2 / 3 },
+    { file: 'rewards2.m4a', cuts: [0, 10.8, 20.4, 33.6, 53.6, 73.6, 81.6], beat: 0.4 },
 ];
 
-type Favorite = { name: string; seconds: number };
-type Recap = { variant: number; stats: { messages: number; seconds: number; longest: number; server?: Favorite; contact?: Favorite } };
+type Favorite = { icon?: string; name: string; seconds: number };
+type Recap = { variant: number; stats: { apps?: { name: string; avatar?: string }[]; game?: { name: string; image?: string; totalSeconds: number }; messages: number; seconds: number; longest: number; server?: Favorite; contact?: Favorite } };
 
 function duration(seconds: number) {
     const hours = Math.floor(seconds / 3600);
@@ -21,19 +22,24 @@ function duration(seconds: number) {
     return minutes ? minutes + ' мин' : seconds + ' с';
 }
 
-function buildScenes({ messages, seconds, longest, server, contact }: Recap['stats']) {
+function buildScenes({ messages, seconds, longest, server, contact, game, apps = [] }: Recap['stats']) {
     const count = messages.toLocaleString('ru-RU');
-    return [
-        ['Твой год', 'на связи', 'Вот как звучал твой 2026-й.'],
-        [duration(seconds), 'в голосе', 'Время в голосовых каналах и звонках за год.'],
-        [count, 'в чатах', 'Столько сообщений ты отправил в личные чаты, группы и каналы.'],
-        [duration(longest), 'за один раз', longest ? 'Самая длинная голосовая сессия года.' : 'Первый разговор ещё впереди.'],
-        server ? [server.name, 'твой сервер', duration(server.seconds) + ' в голосовых каналах. Здесь ты провёл больше всего времени.']
-            : ['Твой сервер', 'ещё впереди', 'За этот год нет голосовых сессий на доступных серверах.'],
-        contact ? [contact.name, 'на связи', duration(contact.seconds) + ' в личных звонках. С этим человеком ты говорил дольше всего.']
-            : ['Личные звонки', 'в Звоне', 'За этот год нет записей о звонках один на один.'],
-        ['Твой 2026', 'в Звоне', [duration(seconds) + ' в голосе', 'Сообщений — ' + count].join(' · ')],
+    const pick = (...options: string[]) => options[Math.floor(Math.random() * options.length)];
+    const list = [
+        ['Твой год', 'на связи', pick('Вспомним, с кем ты провёл этот год.', 'За окном декабрь. Отмотаем год назад.', 'У каждого года свой звук. Вот твой.')],
+        [duration(seconds), 'в голосе', seconds ? pick('Сколько раз всё начиналось с «я на пять минут»?', 'Сюда вошли и звонки друзьям, и вечера в голосовых каналах.', 'Сколько разговоров успело поместиться между «алло» и «до завтра»!') : pick('Микрофон отдыхал.', 'Пока обошлись без звонков.')],
+        [count, 'в чатах', pick('Столько сообщений от тебя получили в каналах, группах и личке.', 'Считаем твои сообщения. Даже короткое «го» идёт в зачёт.', 'Твой счётчик отправленных сообщений за год.')],
+        [duration(longest), 'за один раз', longest ? pick('Твой самый долгий разговор года.', 'Рекорд этого года по времени в голосе без перерыва.', 'Вот сколько длилась твоя самая длинная голосовая сессия.') : pick('Первый разговор ещё впереди.', 'В этом году без голосовых рекордов.')],
+        server ? [server.name, 'твой сервер', duration(server.seconds) + pick(' в голосе. Здесь ты задерживался дольше всего.', ' в голосовых каналах. Похоже, здесь свои.', ' на связи. Первое место среди твоих серверов.')]
+            : ['Твой сервер', 'ещё впереди', pick('Пока нет записей о времени в голосовых каналах.', 'В этом году без встреч в голосовых каналах доступных серверов.')],
+        contact ? [contact.name, 'на связи', duration(contact.seconds) + pick(' в личных звонках. Больше, чем с кем-либо ещё.', ' разговоров один на один. Вот она, твоя команда на двоих.', ' в личных звонках. У вас точно было что обсудить.')]
+            : ['Личные звонки', 'в Звоне', pick('В этом году без звонков один на один.', 'Личных звонков в истории за год пока нет.')],
     ];
+    if (game) list.push([game.name, pick('твой фаворит', 'игра № 1', 'ещё катку?'),
+        duration(game.totalSeconds) + ' за всё время. Лидер среди игр с последней активностью в 2026 году.']);
+    if (apps.length) list.push([pick('Ты создаёшь', 'Твои идеи', 'Дело твоих рук'), 'мини-приложения', 'Опубликовано в Звоне · ' + apps.length]);
+    list.push(['Твой 2026', pick('в Звоне', 'на связи', 'в цифрах'), duration(seconds) + ' в голосе · Сообщений — ' + count]);
+    return list;
 }
 
 export default function WinterRecap({ onClose }: { onClose: () => void }) {
@@ -67,8 +73,14 @@ function RecapLoader() {
 }
 
 function WinterPlayer({ variant, stats }: Recap) {
-    const scenes = buildScenes(stats);
+    const scenes = React.useMemo(() => buildScenes(stats), [stats]);
     const score = scores[variant];
+    const cuts = React.useMemo(() => {
+        const times = [...score.cuts];
+        if (stats.game) times.push(variant ? 26.8 : 32);
+        if (stats.apps?.length) times.push(variant ? 63.2 : 80);
+        return times.sort((a, b) => a - b);
+    }, [score, stats, variant]);
     const sound = useRef<HTMLAudioElement>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
     const progress = useRef<HTMLProgressElement>(null);
@@ -89,12 +101,12 @@ function WinterPlayer({ variant, stats }: Recap) {
         let current = -1;
         function paint() {
             const time = audio.currentTime;
-            const index = score.cuts.filter(cut => time >= cut).length - 1;
+            const index = cuts.filter(cut => time >= cut).length - 1;
             if (index !== current) {
                 current = index;
                 setScene(index);
             }
-            const local = (time - score.cuts[index]) / score.beat;
+            const local = (time - cuts[index]) / score.beat;
             const pulse = reduced ? 0 : Math.exp(-5 * (local % 1));
             const width = surface.clientWidth;
             const height = surface.clientHeight;
@@ -105,7 +117,21 @@ function WinterPlayer({ variant, stats }: Recap) {
                     surface.height = Math.round(height * scale);
                     ctx.setTransform(scale, 0, 0, scale, 0, 0);
                 }
-                paintWinter(ctx, width, height, index, reduced ? 1 : local, variant, pulse);
+                const artwork = index === cuts.length - 1 ? 6 : index >= 6 ? (stats.game && index === 6 ? 7 : 8) : index;
+                const remaining = ((cuts[index + 1] ?? audio.duration) - time) / score.beat;
+                const fade = reduced || !Number.isFinite(remaining) ? 1 : Math.max(0, Math.min(1, remaining));
+                surface.parentElement?.style.setProperty('--winter-fade', String(fade));
+                paintWinter(ctx, width, height, artwork, reduced ? 1 : local, variant, pulse);
+                if (!reduced && (fade < 1 || (index > 0 && local < 1))) {
+                    const phase = fade < 1 ? 1 - fade : 1 + local;
+                    const x = width * (phase * 1.5 - 1);
+                    const sweep = ctx.createLinearGradient(x - width, 0, x + width, height * .35);
+                    sweep.addColorStop(0, 'transparent');
+                    sweep.addColorStop(.5, variant ? '#db92ffa8' : '#9afaffac');
+                    sweep.addColorStop(1, 'transparent');
+                    ctx.fillStyle = sweep;
+                    ctx.fillRect(0, 0, width, height);
+                }
             }
             if (progress.current) progress.current.value = time / (audio.duration || 1);
         }
@@ -117,7 +143,7 @@ function WinterPlayer({ variant, stats }: Recap) {
         observer.observe(surface);
         tick();
         return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-    }, [playing, score, variant]);
+    }, [playing, score, variant, cuts, stats.game]);
 
     async function toggle() {
         const audio = sound.current!;
@@ -160,11 +186,19 @@ function WinterPlayer({ variant, stats }: Recap) {
             <h2>Полярная звезда · 2026</h2>
             <p>{granted ? 'Награда в твоей коллекции' : busy ? 'Сохраняем просмотр…' : 'Спасибо за этот год!'}</p>
         </div> : <div className="winter-copy" key={scene} aria-live="polite">
+            {scene === 4 && stats.server?.icon && <img className="winter-icon" src={getFullUrl(stats.server.icon) || undefined} alt="" onError={e => e.currentTarget.hidden = true} />}
+            {scene === 6 && stats.game?.image && <img className="winter-icon" src={getFullUrl(stats.game.image) || undefined} alt="" onError={e => e.currentTarget.hidden = true} />}
             <strong>{scenes[scene][0]}</strong><em>{scenes[scene][1]}</em>
             <p>{scenes[scene][2]}</p>
+            {scene === scenes.length - 2 && !!stats.apps?.length && <div className="winter-apps">
+                {stats.apps.map((app, index) => <span key={index}>
+                    {app.avatar && <img src={getFullUrl(app.avatar) || undefined} alt="" onError={e => e.currentTarget.hidden = true} />}
+                    {app.name}
+                </span>)}
+            </div>}
         </div>}
         <footer>
-            <span>{error || score.title}</span>
+            <span role="status">{error}</span>
             <button type="button" className="settings-btn" disabled={busy} onClick={ending && error ? finish : toggle}>
                 {ending ? error ? 'Повторить' : 'Сначала' : playing ? 'Пауза' : started ? 'Продолжить' : 'Смотреть со звуком'}
             </button>

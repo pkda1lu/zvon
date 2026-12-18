@@ -1,10 +1,12 @@
 const Message = require('../models/Message');
 const VoiceSession = require('../models/VoiceSession');
 const Server = require('../models/Server');
+const MiniApp = require('../models/MiniApp');
+const { getTopGames } = require('./gamePlaytime');
 const DirectMessage = require('../models/DirectMessage');
 const { createStatsCalendar } = require('./statsCalendar');
 
-async function winterRecap(userId, timeZone) {
+async function winterRecap(userId, timeZone, gameStats = []) {
   let calendar;
   try {
     calendar = createStatsCalendar(timeZone);
@@ -13,10 +15,12 @@ async function winterRecap(userId, timeZone) {
   }
   const start = calendar.startOfDay('2026-01-01');
   const end = new Date(Math.min(Date.now(), +calendar.startOfDay('2027-01-01')));
-  const [messages, sessions] = await Promise.all([
+  const [messages, sessions, apps] = await Promise.all([
     Message.countDocuments({ author: userId, type: { $in: ['default', null] }, createdAt: { $gte: start, $lt: end } }),
     VoiceSession.find({ user: userId, joinedAt: { $lt: end }, leftAt: { $gt: start } })
-      .select('joinedAt leftAt server dmId durationSeconds').lean()
+      .select('joinedAt leftAt server dmId durationSeconds').lean(),
+    MiniApp.find({ owner: userId, isPublished: true, createdAt: { $lt: end } })
+      .select('name avatar').sort({ createdAt: -1 }).lean()
   ]);
   const servers = new Map();
   const calls = new Map();
@@ -38,7 +42,7 @@ async function winterRecap(userId, timeZone) {
     }
   }
   const [communities, chats] = await Promise.all([
-    Server.find({ _id: { $in: [...servers.keys()] }, 'members.user': userId }).select('name').lean(),
+    Server.find({ _id: { $in: [...servers.keys()] }, 'members.user': userId }).select('name icon').lean(),
     DirectMessage.find({ _id: { $in: [...calls.keys()] }, participants: userId, isGroup: { $ne: true }, isModeration: { $ne: true } })
       .select('participants').populate('participants', 'username displayName').lean()
   ]);
@@ -46,9 +50,12 @@ async function winterRecap(userId, timeZone) {
   const chat = chats.filter(item => item.participants.length === 2)
     .sort((a,b) => calls.get(String(b._id)) - calls.get(String(a._id)))[0];
   const friend = chat?.participants.find(person => String(person._id) !== String(userId));
+  const played = gameStats.filter(g => g.lastPlayedAt >= start && g.lastPlayedAt < end && g.totalSeconds > 0);
+  const [game] = getTopGames({ gameStats: played }, 1);
   return {
+    apps, game,
     messages, seconds, longest,
-    server: best && { name: best.name, seconds: servers.get(String(best._id)) },
+    server: best && { name: best.name, icon: best.icon, seconds: servers.get(String(best._id)) },
     contact: friend && { name: friend.displayName || friend.username, seconds: calls.get(String(chat._id)) }
   };
 }

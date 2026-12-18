@@ -31,7 +31,7 @@ router.post('/rewind/prepare', run(async (req, res) => {
     { new: true }
   ).select('rewind2026');
   const account = updated || await User.findById(id).select('rewind2026');
-  const stats = await require('../utils/winterRecap')(id, req.body?.timeZone);
+  const stats = await require('../utils/winterRecap')(id, req.body?.timeZone, req.user.gameStats);
   res.json({ variant: account.rewind2026.variant, stats });
 }));
 

@@ -68,6 +68,36 @@ function draw(i,t){
     curve(a=>[d*cos(a),d*sin(a)+.11*cos(3*a+j*.07+t*side)],ink(side*46,64,.28),1,76);
    }ctx.restore();
   }
+ }else if(i===7){
+  ctx.rotate(-.16);
+  for(let n=0;n<12;n++){
+   const size=.32+((n/12+t*.07)%1)*.84;
+   ctx.strokeStyle=ink(n*4,68,.55);
+   ctx.lineWidth=.009;
+   ctx.beginPath();
+   ctx.roundRect(-size,-size*.58,size*2,size*1.16,.22);
+   ctx.stroke();
+  }
+  ctx.fillStyle=ink(22,87,1);
+  ctx.fillRect(-.57,-.045,.36,.09);
+  ctx.fillRect(-.435,-.18,.09,.36);
+  circle(.36,.09,.075+pulse*.03,ink(28,78,1));
+  circle(.55,-.1,.075,ink(0,82,1));
+ }else if(i===8){
+  for(let j=0;j<9;j++){
+   const a=t*.3+j*tau/9;
+   ctx.save();
+   ctx.translate(.79*cos(a),.79*sin(a));
+   ctx.rotate(a*.5);
+   ctx.beginPath();
+   ctx.roundRect(-.18,-.18,.36,.36,.08);
+   ctx.fillStyle=ink(j*7,60,.38);
+   ctx.fill();
+   ctx.lineWidth=.01;
+   ctx.strokeStyle=ink(j*7,84,.8);
+   ctx.stroke();
+   ctx.restore();
+  }
  }else{
   for(let j=0;j<180;j++){
    const a=j*2.4+t*.04,d=.18+((j*.613+t*.13)%1)**2*1.42;
