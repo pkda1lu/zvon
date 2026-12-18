@@ -144,6 +144,7 @@ const messageSchema = new mongoose.Schema({
 });
 
 messageSchema.index({ channel: 1, createdAt: -1 });
+messageSchema.index({ author: 1, createdAt: 1 });
 messageSchema.index({ directMessage: 1, createdAt: -1 });
 
 messageSchema.pre('save', function (next) {

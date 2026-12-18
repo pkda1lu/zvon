@@ -349,7 +349,6 @@ const Main: React.FC = () => {
   const [settingsInitialTab, setSettingsInitialTab] = useState<string>('profile');
   const [settingsInitialData, setSettingsInitialData] = useState<any>(null);
 
-  const [openedRecapFor, setOpenedRecapFor] = useState<string>();
   const handleOpenSettings = (tab: string = 'profile', data: any = null) => {
     setSettingsInitialTab(tab);
     setSettingsInitialData(data);
@@ -1849,12 +1848,8 @@ const Main: React.FC = () => {
 
   if (loading) return <div className="loading">Загрузка...</div>;
 
-  const recapButton = user && !user.rewind2026?.shortcutOpened && openedRecapFor !== user._id && !showSettingsModal ? (
-    <button className="year-recap-shortcut" type="button" onClick={() => {
-      setOpenedRecapFor(user._id);
-      handleOpenSettings('rewind-2026');
-      axios.post('/api/awards/rewind/open-shortcut').catch(() => setOpenedRecapFor(undefined));
-    }}>
+  const recapButton = user && !showSettingsModal ? (
+    <button className="year-recap-shortcut" type="button" onClick={() => handleOpenSettings('rewind-2026')}>
       <span aria-hidden="true">❄</span> Итоги 2026
     </button>
   ) : null;

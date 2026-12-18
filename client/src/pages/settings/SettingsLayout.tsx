@@ -155,6 +155,9 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({ isOpen, onClose, initia
     useFreezeAppBackground(isOpen);
 
     if (!isOpen) return null;
+    if (activeTab === 'rewind-2026') {
+        return <React.Suspense fallback={null}><WinterRecap onClose={handleClose} /></React.Suspense>;
+    }
 
     const handleTabChange = (id: string) => {
         if (isMobile) setIsSidebarExpanded(false);
@@ -197,7 +200,6 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({ isOpen, onClose, initia
             case 'appearance': return <AppearanceSettings />;
             case 'chat': return <ChatSettings />;
             case 'moderation-history': return <ModerationHistorySettings />;
-            case 'rewind-2026': return <div className="settings-content-inner"><WinterRecap /></div>;
             case 'notifications': return <NotificationsSettings />;
             case 'optimization': return <OptimizationSettings />;
             case 'language': return <LanguageSettings />;
