@@ -21,6 +21,11 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  rewind2026: {
+    shortcutOpened: Boolean,
+    variant: { type: Number, enum: [0, 1] },
+    startedAt: Date
+  },
   isVerified: {
     type: Boolean,
     default: false

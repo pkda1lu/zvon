@@ -68,6 +68,7 @@ const ModerationMail = React.lazy(() => import('./ModerationMail'));
 const ModerationSettings = React.lazy(() => import('./ModerationSettings'));
 const AdminUsersSettings = React.lazy(() => import('./AdminUsersSettings'));
 const VerificationPanel = React.lazy(() => import('../../components/VerificationPanel'));
+const WinterRecap = React.lazy(() => import('../../components/WinterRecap'));
 const AdminStatsSettings = React.lazy(() => import('./AdminStatsSettings'));
 const AdminInfraSettings = React.lazy(() => import('./AdminInfraSettings'));
 const AdminActionsSettings = React.lazy(() => import('./AdminActionsSettings'));
@@ -196,6 +197,7 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({ isOpen, onClose, initia
             case 'appearance': return <AppearanceSettings />;
             case 'chat': return <ChatSettings />;
             case 'moderation-history': return <ModerationHistorySettings />;
+            case 'rewind-2026': return <div className="settings-content-inner"><WinterRecap /></div>;
             case 'notifications': return <NotificationsSettings />;
             case 'optimization': return <OptimizationSettings />;
             case 'language': return <LanguageSettings />;
@@ -399,6 +401,7 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({ isOpen, onClose, initia
                 <Divider />
                 <CategoryHeader>О приложении</CategoryHeader>
                 <NavItem id="moderation-history" label="Мои обращения" icon={DocumentIcon} />
+                <NavItem id="rewind-2026" label="Итоги 2026" icon={DocumentIcon} />
                 <NavItem id="app-version" label="Текущая версия" icon={InfoIcon} />
                 <NavItem id="app-changelog" label="История обновлений" icon={HistoryIcon} />
                 <NavItem id="app-roadmap" label="План разработки" icon={RoadmapIcon} />

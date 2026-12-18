@@ -17,6 +17,50 @@ const moderator = (req, res, next) => ['admin', 'moderator'].includes(req.user.r
 const validId = id => mongoose.isValidObjectId(id);
 const audit = (req, details) => logGlobalAction({ executorId: req.user._id, action: 'AWARD_MANAGE', details, req });
 
+const rewindId = '202600000000000000000026';
+router.post('/rewind/open-shortcut', run(async (req, res) => {
+  await User.updateOne({ _id: req.user._id }, { $set: { 'rewind2026.shortcutOpened': true } });
+  res.sendStatus(204);
+}));
+
+router.post('/rewind/prepare', run(async (req, res) => {
+  const id = req.user._id;
+  const updated = await User.findOneAndUpdate(
+    { _id: id, 'rewind2026.variant': null },
+    { $set: { 'rewind2026.variant': require('crypto').randomInt(2) } },
+    { new: true }
+  ).select('rewind2026');
+  const account = updated || await User.findById(id).select('rewind2026');
+  res.json({ variant: account.rewind2026.variant });
+}));
+
+router.post('/rewind/start', run(async (req, res) => {
+  await User.updateOne({ _id: req.user._id }, { $set: { 'rewind2026.startedAt': new Date() } });
+  res.sendStatus(204);
+}));
+
+router.post('/rewind/finish', run(async (req, res) => {
+  const key = String(req.user._id);
+  const started = req.user.rewind2026?.startedAt;
+  if (req.user.isBot || req.user.isDeleted) return res.sendStatus(403);
+  const filter = { user: req.user._id, award: rewindId };
+  const previous = await Grant.findOne(filter).lean();
+  if (previous) return res.json({ granted: !previous.revoked });
+  const duration = req.user.rewind2026?.variant === 1 ? 97686 : 115009;
+  if (!started || Date.now() - started.getTime() < duration - 3000) return res.sendStatus(409);
+  const award = await Award.findByIdAndUpdate(rewindId, { $setOnInsert: {
+    name: 'Полярная звезда · 2026', description: 'За просмотр итогов 2026 года в Звоне',
+    model: 'snowflake', color: '#91eaff', rule: 'manual',
+    appearance: { palette: 'ice', background: 'glacier', pattern: 'stars', finish: 'polished' }
+  } }, { upsert: true, new: true });
+  if (!award.enabled) return res.json({ granted: false });
+  const result = await insertGrants([{ updateOne: { filter, upsert: true, update: {
+    $setOnInsert: { source: 'rule', revoked: false, collectible: createCollectible(award), noticeAt: new Date() }
+  } } }]);
+  if (result.upsertedCount) req.app.get('io')?.to('user-' + key).emit('award-granted');
+  res.json({ granted: true });
+}));
+
 router.get('/notifications', run(async (req, res) => {
   await syncAwards(req.user);
   const grants = await Grant.find({ user: req.user._id, revoked: false, noticeAt: { $ne: null }, noticeDismissedAt: null })

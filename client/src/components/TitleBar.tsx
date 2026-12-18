@@ -37,6 +37,7 @@ const TitleBar: React.FC = () => {
             <div className="title-bar-drag-area">
                 <div className="title-bar-title">{getIconBrand().name}</div>
             </div>
+            <div id="recap-title-slot" />
             <div className="title-bar-controls">
                 <button className="control-btn minimize" onClick={handleMinimize} title="Свернуть">
                     <svg width="12" height="12" viewBox="0 0 12 12">

@@ -1,3 +1,26 @@
+.year-recap-shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    margin-right: 10px;
+    border-radius: 16px;
+    border: 1px solid #aceaff66;
+    background: linear-gradient(115deg, #173960, #452e77);
+    color: #e6faff;
+    font: 600 13px 'Outfit', sans-serif;
+    cursor: pointer;
+    -webkit-app-region: no-drag;
+}
+.year-recap-shortcut:hover { filter: brightness(1.25); }
+.main-container > .year-recap-shortcut {
+    position: absolute;
+    top: calc(60px + env(safe-area-inset-top, 0px));
+    right: 6px;
+    z-index: 20;
+}
+
 .title-bar {
     height: 40px;
     background: transparent;

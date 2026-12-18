@@ -3,7 +3,7 @@ import { buildAward, createAwardEnvironment } from './awardGeometry';
 import { CollectibleTraits } from '../data/awardCollectibles';
 import { awardRenderSize } from './awardRenderSize';
 
-export type AwardShape = 'trophy' | 'medal' | 'crystal' | 'rose' | 'star' | 'bell' | 'bug';
+export type AwardShape = 'trophy' | 'medal' | 'crystal' | 'rose' | 'star' | 'bell' | 'bug' | 'snowflake';
 // A single GPU context serves all cards. Idle cards retain a canvas snapshot.
 let studio: { renderer: any; environment: any; users: number } | null = null;
 const AwardModel: React.FC<{ model: AwardShape; color: string; palette?: CollectibleTraits['palette']; finish?: CollectibleTraits['finish'] }> = ({ model, color, palette, finish }) => {
@@ -167,7 +167,7 @@ const AwardModel: React.FC<{ model: AwardShape; color: string; palette?: Collect
         return () => { disposed = true; cleanup(); };
     }, [model, color, palette, finish]);
     return <div ref={host} className="award-model" style={{ '--award-color': color } as React.CSSProperties}>
-        {failed && <span role="img" aria-label="Награда" style={{ color, fontSize: 64 }}>{{ trophy: '🏆', medal: '🏅', crystal: '💎', rose: '🌹', star: '⭐', bell: '🔔', bug: '🪲' }[model]}</span>}
+        {failed && <span role="img" aria-label="Награда" style={{ color, fontSize: 64 }}>{{ trophy: '🏆', medal: '🏅', crystal: '💎', rose: '🌹', star: '⭐', bell: '🔔', bug: '🪲', snowflake: '❄' }[model]}</span>}
     </div>;
 };
 export default AwardModel;

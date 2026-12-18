@@ -100,7 +100,31 @@ export function buildAward(T: any, model: string, color: string, palette?: Colle
         for (let i = -1; i <= 1; i++) plate(0.021, i === 0 ? 0.065 : 0.04, 0.01, 0.008, silver, i * 0.05, -1.045, 0.617);
     };
 
-    if (model === 'trophy') {
+    if (model === 'snowflake') {
+        const ice = new T.MeshPhysicalMaterial({
+            color: 0x94ecff, metalness: 0.32, roughness: 0.13, clearcoat: 1,
+            emissive: 0x145cb6, emissiveIntensity: 0.4, flatShading: true
+        });
+        for (let i = 0; i < 6; i++) {
+            const arm = new T.Group();
+            root.add(arm);
+            arm.rotation.z = i * Math.PI / 3;
+            add(new T.OctahedronGeometry(1), ice, 0, 0.56, 0, arm).scale.set(0.115, 0.48, 0.095);
+            add(new T.OctahedronGeometry(0.08), silver, 0, 0.95, 0, arm);
+            for (const side of [-1, 1]) {
+                for (const y of [0.48, 0.69]) {
+                    const branch = add(new T.OctahedronGeometry(1), y < 0.6 ? silver : ice, side * 0.126, y, 0, arm);
+                    branch.scale.set(0.062, 0.21, 0.06);
+                    branch.rotation.z = -side * Math.PI / 4;
+                }
+            }
+        }
+        add(new T.TorusGeometry(0.35, 0.035, 12, 72), silver);
+        add(new T.CylinderGeometry(0.325, 0.325, 0.19, 12), graphite).rotation.x = Math.PI / 2;
+        logo(0.39, 0, 0, 0.105);
+        logo(0.39, 0, 0, -0.105).rotation.y = Math.PI;
+        add(new T.TorusGeometry(0.09, 0.02, 10, 36), silver, 0, 1.07);
+    } else if (model === 'trophy') {
         base();
         // A flowing, dark cup with a polished mouth and a silver Z crest.
         const cup = lathe([[0, -0.96], [0.28, -0.96], [0.3, -0.91], [0.2, -0.84], [0.095, -0.72], [0.085, -0.41], [0.16, -0.29], [0.28, -0.23], [0.4, -0.08], [0.51, 0.16], [0.58, 0.47], [0.6, 0.7], [0.58, 0.74], [0.54, 0.73], [0.53, 0.49], [0.46, 0.2], [0.35, -0.04], [0.22, -0.19], [0, -0.23]], graphite, true);

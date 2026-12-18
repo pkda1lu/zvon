@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useSocket } from '../contexts/SocketContext';
 import { useVoice } from '../contexts/VoiceContext';
 import axios from 'axios';
+import { createPortal } from 'react-dom';
 import { Server, Channel, Message, DirectMessage, User, MiniApp } from '../types';
 import { chatCache } from '../utils/chatCache';
 import { useReadStates } from '../utils/useReadStates';
@@ -348,6 +349,7 @@ const Main: React.FC = () => {
   const [settingsInitialTab, setSettingsInitialTab] = useState<string>('profile');
   const [settingsInitialData, setSettingsInitialData] = useState<any>(null);
 
+  const [openedRecapFor, setOpenedRecapFor] = useState<string>();
   const handleOpenSettings = (tab: string = 'profile', data: any = null) => {
     setSettingsInitialTab(tab);
     setSettingsInitialData(data);
@@ -1847,10 +1849,22 @@ const Main: React.FC = () => {
 
   if (loading) return <div className="loading">Загрузка...</div>;
 
+  const recapButton = user && !user.rewind2026?.shortcutOpened && openedRecapFor !== user._id && !showSettingsModal ? (
+    <button className="year-recap-shortcut" type="button" onClick={() => {
+      setOpenedRecapFor(user._id);
+      handleOpenSettings('rewind-2026');
+      axios.post('/api/awards/rewind/open-shortcut').catch(() => setOpenedRecapFor(undefined));
+    }}>
+      <span aria-hidden="true">❄</span> Итоги 2026
+    </button>
+  ) : null;
+  const titleSlot = recapButton && document.getElementById('recap-title-slot');
+
   return (
     <div
       className={`main-container ${isMobile ? 'is-mobile' : ''} view-${mobileView} ${(!!(selectedChannel || selectedDM) && mobileView === 'content') ? 'in-conversation' : ''}`}
     >
+      {titleSlot ? createPortal(recapButton, titleSlot) : recapButton}
       {/* --- SIDEBARS AREA --- */}
       {isMobile ? (
         <div className="mobile-sidebars-wrap">

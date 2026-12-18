@@ -17,6 +17,7 @@ export interface UserActivity {
 }
 
 export interface User {
+  rewind2026?: { shortcutOpened?: boolean };
   _id: string;
   username: string;
   displayName?: string | null;
