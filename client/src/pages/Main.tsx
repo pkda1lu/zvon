@@ -1848,7 +1848,7 @@ const Main: React.FC = () => {
 
   if (loading) return <div className="loading">Загрузка...</div>;
 
-  const recapButton = user && !showSettingsModal ? (
+  const recapButton = user && !user.rewind2026?.shortcutOpened && !showSettingsModal ? (
     <button className="year-recap-shortcut" type="button" onClick={() => handleOpenSettings('rewind-2026')}>
       <span aria-hidden="true">❄</span> Итоги 2026
     </button>

@@ -116,7 +116,7 @@ function RecapLoader() {
 }
 
 function WinterPlayer({ variant, stats }: Recap) {
-    const { user } = useAuth();
+    const { user, updateUser } = useAuth();
     const art = React.useMemo(() => {
         function portrait({ name, avatar }: Portrait) {
             const image = new Image();
@@ -318,6 +318,10 @@ function WinterPlayer({ variant, stats }: Recap) {
         try {
             const { data } = await axios.post('/api/awards/rewind/finish');
             setGranted(data.granted);
+            if (!user?.rewind2026?.shortcutOpened) {
+                await axios.post('/api/awards/rewind/open-shortcut');
+                updateUser({ rewind2026: { ...user?.rewind2026, shortcutOpened: true } });
+            }
         } catch {
             setError('Не удалось сохранить просмотр.');
         } finally { setBusy(false); }

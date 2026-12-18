@@ -36,7 +36,14 @@ async function poster({ orbit, rows }: Props) {
         c.fillText(value, x, y, width);
     }
     c.textAlign = 'center';
-    text('ЗВОН    /    ИТОГИ 2026', 124, 36, orbit.color);
+    const logo = new Image();
+    logo.src = import.meta.env.BASE_URL + 'zvonlogonew.png';
+    await logo.decode();
+    c.font = 'bold 36px Arial, sans-serif';
+    const title = 'ЗВОН    /    ИТОГИ 2026';
+    const left = (W - c.measureText(title).width - 116) / 2;
+    c.drawImage(logo, left, 62, 96, 96);
+    text(title, 124, 36, orbit.color, W/2 + 58);
     text('Мой год на орбите', 231, 66);
     text(orbit.name, 345, 117, orbit.color);
 
