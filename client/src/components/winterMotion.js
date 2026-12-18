@@ -137,11 +137,7 @@ function draw(i,t){
    ctx.save();ctx.rotate(a);ctx.fillStyle=ink(j%82,79,.36+.5*sin(j)**2);
    ctx.fillRect(d,0,d*.095,.007);ctx.restore();
   }
-  const size=.47+.025*pulse;
-  ctx.rotate(.09*sin(t*.45));
-  ctx.globalCompositeOperation='source-over';
-  ctx.shadowColor=ink(0,70,.95);ctx.shadowBlur=24;
-  if(art.logo.complete && art.logo.naturalWidth)ctx.drawImage(art.logo,-size,-size,size*2,size*2);
+
  }
  ctx.restore();
 }

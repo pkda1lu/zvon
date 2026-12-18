@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { useAuth } from '../contexts/AuthContext';
+import Orbit from './WinterOrbit';
 import AwardModel from './AwardModel';
 import { createPortal } from 'react-dom';
 import { getFullUrl } from '../utils/avatar';
@@ -23,7 +24,32 @@ function duration(seconds: number) {
     return minutes ? minutes + ' мин' : seconds + ' с';
 }
 
-function buildScenes({ messages, seconds, longest, server, contact, game, apps = [] }: Recap['stats']) {
+function yearOrbit({ apps, messages, seconds, longest, server }: Recap['stats']) {
+    if (apps?.length) return {
+        id: 'saturn', name: 'Сатурна', color: '#ffda94',
+        story: `У Сатурна кольца, а у тебя — свои миры внутри Звона. Твоих опубликованных мини-приложений уже ${apps.length}. Первое в списке — «${apps[0].name}».`
+    };
+    if (messages >= 50 && messages >= seconds / 180) return {
+        id: 'mercury', name: 'Меркурия', color: '#d1e4ff',
+        story: `Твоя стихия — переписка. За год ты отправил ${messages.toLocaleString('ru-RU')} сообщений. Интересно, сколько приключений началось с одного твоего «го?»`
+    };
+    if (server && seconds >= 3600 && server.seconds > seconds / 2) return {
+        id: 'jupiter', name: 'Юпитера', color: '#ffbd91',
+        story: `У твоего года был свой центр притяжения — «${server.name}». На этом сервере ты провёл больше половины времени в голосе — ${duration(server.seconds)} из ${duration(seconds)}.`
+    };
+    if (longest >= 7200) return {
+        id: 'mars', name: 'Марса', color: '#ff9575',
+        story: `Твой рекорд в голосе — ${duration(longest)} без перерыва. С таким запасом историй можно отправляться в долгую экспедицию. Кого возьмёшь в экипаж?`
+    };
+    return {
+        id: 'earth_daymap', name: 'Земли', color: '#8de8ff',
+        story: seconds ? `В этом году ты был на связи ${duration(seconds)}. Как бы далеко ни были друзья, иногда до встречи с ними — всего один звонок.`
+            : messages ? `За этот год от тебя в чатах Звона осталось сообщений — ${messages}. С какого слова начнётся твой 2027-й?`
+            : 'Земля — точка старта. Первые сообщения и звонки ещё впереди. С кем захочется встретиться в новом году?'
+    };
+}
+
+function buildScenes({ messages, seconds, longest, server, contact, game, apps = [] }: Recap['stats'], orbit: ReturnType<typeof yearOrbit>) {
     const count = messages.toLocaleString('ru-RU');
     const pick = (...options: string[]) => options[Math.floor(Math.random() * options.length)];
     const list = [
@@ -45,7 +71,7 @@ function buildScenes({ messages, seconds, longest, server, contact, game, apps =
     if (game) list.push([game.name, pick('твой фаворит', 'игра № 1', 'ещё катку?'),
         duration(game.totalSeconds) + ' за всё время. Лидер среди игр с последней активностью в 2026 году.']);
     if (apps.length) list.push([pick('Ты создаёшь', 'Твои идеи', 'Дело твоих рук'), 'мини-приложения', 'Опубликовано в Звоне · ' + apps.length]);
-    list.push(['Твой 2026', pick('в Звоне', 'на связи', 'в цифрах'), duration(seconds) + ' в голосе · Сообщений — ' + count + pick('. Спасибо, что провёл этот год с нами! Пусть в новом году почаще звучит «все в сборе».', '. За этими цифрами — твоя история. Спасибо, что ты с нами! До встречи в Звоне в 2027-м.')]);
+    list.push(['Твой 2026-й', 'на орбите ' + orbit.name, orbit.story]);
     return list;
 }
 
@@ -88,10 +114,7 @@ function WinterPlayer({ variant, stats }: Recap) {
             if (url) image.src = url;
             return { image, label: Array.from(name || '?')[0] };
         }
-        const logo = new Image();
-        logo.src = import.meta.env.BASE_URL + 'zvonlogonew.png';
         return {
-            logo,
             members: stats.server?.members?.map(portrait) || [],
             pair: stats.contact ? [
                 portrait({ name: user?.username || 'Я', avatar: user?.avatar || undefined }),
@@ -100,7 +123,8 @@ function WinterPlayer({ variant, stats }: Recap) {
             apps: stats.apps?.slice(0, 12).map(portrait) || []
         };
     }, [stats, user?.username, user?.avatar]);
-    const scenes = React.useMemo(() => buildScenes(stats), [stats]);
+    const orbit = React.useMemo(() => yearOrbit(stats), [stats]);
+    const scenes = React.useMemo(() => buildScenes(stats, orbit), [stats, orbit]);
     const score = scores[variant];
     const cuts = React.useMemo(() => {
         const times = [...score.cuts];
@@ -206,6 +230,7 @@ function WinterPlayer({ variant, stats }: Recap) {
         <audio ref={sound} src={import.meta.env.BASE_URL + 'rewind/' + score.file} preload="metadata"
             onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={finish} />
         <canvas ref={canvas} aria-hidden="true" />
+        {!ending && scene === scenes.length - 1 && <Orbit planet={orbit.id} color={orbit.color} audio={sound} start={cuts[cuts.length - 1]} />}
         <progress ref={progress} max="1" value={0} aria-label="Просмотр итогов" />
         <header>Звон / 2026</header>
         {ending ? <div className="winter-prize">
@@ -216,7 +241,7 @@ function WinterPlayer({ variant, stats }: Recap) {
         </div> : <div className="winter-copy" key={scene} aria-live="polite">
             {scene === 4 && stats.server?.icon && <img className="winter-icon" src={getFullUrl(stats.server.icon) || undefined} alt="" onError={e => e.currentTarget.hidden = true} />}
             {scene === 6 && stats.game?.image && <img className="winter-icon" src={getFullUrl(stats.game.image) || undefined} alt="" onError={e => e.currentTarget.hidden = true} />}
-            <strong>{scenes[scene][0]}</strong><em>{scenes[scene][1]}</em>
+            <strong>{scenes[scene][0]}</strong><em style={scene === scenes.length - 1 ? { color: orbit.color, fontSize: 'clamp(24px, 6cqw, 70px)' } : undefined}>{scenes[scene][1]}</em>
             <p>{scenes[scene][2]}</p>
             {scene === scenes.length - 2 && !!stats.apps?.length && <div className="winter-apps">
                 {stats.apps.map((app, index) => <span key={index}>
