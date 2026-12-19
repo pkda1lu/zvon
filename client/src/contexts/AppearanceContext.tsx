@@ -85,6 +85,8 @@ interface AppearanceSettings {
 
 interface AppearanceContextType extends AppearanceSettings {
     liquidGlass: boolean;
+    snow: boolean;
+    setSnow: (enabled: boolean) => void;
     setLiquidGlass: (enabled: boolean) => void;
     setTheme: (theme: ThemeType) => void;
     setDensity: (density: DensityType) => void;
@@ -138,6 +140,14 @@ if (import.meta.hot) import.meta.hot.data.appearanceContext = AppearanceContext;
 export const AppearanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     // Device-specific graphics preference, independent of shared themes.
     const [liquidGlass, setLiquidGlass] = useState(() => localStorage.getItem('zvon-liquid-glass') !== 'off');
+    const [snow, updateSnow] = useState(() => {
+        const saved = localStorage.getItem('zvon-snow');
+        return saved === null ? [11, 0, 1].includes(new Date().getMonth()) : saved === 'on';
+    });
+    const setSnow = (enabled: boolean) => {
+        localStorage.setItem('zvon-snow', enabled ? 'on' : 'off');
+        updateSnow(enabled);
+    };
     useEffect(() => {
         localStorage.setItem('zvon-liquid-glass', liquidGlass ? 'on' : 'off');
     }, [liquidGlass]);
@@ -710,6 +720,7 @@ export const AppearanceProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         <AppearanceContext.Provider value={{
             ...settings,
             liquidGlass, setLiquidGlass,
+            snow, setSnow,
             setTheme,
             setDensity,
             setMessageSpacing,

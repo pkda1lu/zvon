@@ -6,6 +6,128 @@
     height: 100%;
 }
 
+.room3d-wardrobe-open,
+.room3d-wardrobe button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #f7f8ff;
+    background: #ffffff0c;
+    border: 1px solid #ffffff1a;
+    border-radius: 12px;
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: background .16s ease;
+}
+.room3d-wardrobe-open:hover,
+.room3d-wardrobe button:hover { background: #ffffff20; }
+.room3d-wardrobe button:disabled { opacity: .46; cursor: default; }
+.room3d-wardrobe {
+    color: #f7f8ff;
+    background: #14151b;
+    width: min(390px, 92vw);
+    box-sizing: border-box;
+    max-height: 94dvh;
+    padding: 20px;
+    margin: auto;
+    border-radius: 24px;
+    border: 1px solid #ffffff20;
+    box-shadow: 0 28px 80px #0008;
+}
+.room3d-wardrobe::backdrop { background: #050712aa; backdrop-filter: blur(7px); }
+.room3d-wardrobe header { display: flex; justify-content: space-between; align-items: center; }
+.room3d-wardrobe h2 { margin: 0; font-size: 21px; }
+.room3d-wardrobe header button { font-size: 22px; padding: 0; width: 34px; height: 34px; }
+.room3d-fitting {
+    margin: 16px 0;
+    background: radial-gradient(ellipse at 50% 45%, #515b73, #252b3b 60%, #1b1e29);
+    border-radius: 16px;
+    overflow: hidden;
+}
+.room3d-fitting canvas { display: block; width: min(100%, 48dvh); height: auto; margin: auto; }
+.room3d-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.room3d-options button[aria-pressed="true"] { border-color: #9cbeff; background: #91b6ff23; }
+.room3d-wardrobe .room3d-apply { width: 100%; margin-top: 16px; background: #3775ee; padding: 13px; }
+.room3d-wardrobe .room3d-apply:hover { background: #4783ff; }
+
+.room3d-volume {
+    position: fixed;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    border: 1px solid #ffffff30;
+    color: white;
+    background: #171921eb;
+    box-shadow: 0 8px 26px #0005;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+.room3d-volume span { min-width: 4ch; }
+.room3d-volume input { width: min(34vw, 155px); accent-color: #9dcaff; }
+.room3d-screen-viewer .room3d-volume { bottom: 24px; left: 50%; transform: translateX(-50%); }
+
+.room3d-screen-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    background: black;
+    overflow: hidden;
+}
+
+.room3d-screen-viewer video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.room3d-screen-viewer button {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1px solid #ffffff36;
+    background: #101117cc;
+    color: white;
+    cursor: pointer;
+}
+
+.room3d-broadcast {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    background: rgb(5 8 15 / 68%);
+    backdrop-filter: blur(6px);
+    overflow: auto;
+}
+
+.room3d-broadcast > [role="dialog"] {
+    width: min(94%, 740px, 120vh);
+}
+
+.room3d-broadcast > [role="dialog"] > button {
+    display: block;
+    margin: 0 0 10px auto;
+    padding: 8px 14px;
+    border: 1px solid #ffffff26;
+    border-radius: 12px;
+    background: #282932;
+    color: white;
+    cursor: pointer;
+}
+
 /* Шапка комнаты переиспользует .voice-hdr/.hdr-left/.hdr-right/.channel-status-badge
    из VoiceChannelView.css — тот же внешний вид, что и у обычных голосовых каналов.
    Здесь только точечные добавки под контент, специфичный для 3D-комнаты. */

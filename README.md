@@ -1,8 +1,8 @@
-# <img src="client/public/zvonlogonew.png" width="48" align="center" alt="" /> Звон 3.4.4
+# <img src="client/public/zvonlogonew.png" width="48" align="center" alt="" /> Звон 3.4.5
 
 Звон объединяет личные и групповые чаты, голосовые каналы и видеозвонки. Соберите друзей на сервере, покажите игру со звуком или откройте мини-приложение прямо во время разговора.
 
-[Скачать для Windows x64](https://github.com/pkda1lu/zvon/releases/download/v3.4.4/Zvon_3.4.4_x64-setup.exe) · [Что нового](docs/releases/v3.4.4.md) · [Все функции](FEATURES.md)
+[Скачать для Windows x64](https://github.com/pkda1lu/zvon/releases/download/v3.4.5/Zvon_3.4.5_x64-setup.exe) · [Что нового](docs/releases/v3.4.5.md) · [Все функции](FEATURES.md)
 
 ## Итоги 2026
 

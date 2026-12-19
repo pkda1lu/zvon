@@ -74,15 +74,24 @@ export function attachGlassHover() {
         const u = (x-left)/width;
         const v = (y-top)/height;
         const style = light.style;
-        style.left = left + 'px';
-        style.top = top + 'px';
-        style.width = width + 'px';
-        style.height = height + 'px';
+        // Keep catalogue highlights below floating mini-apps. A native dialog
+        // lives in the top layer and still uses viewport coordinates.
+        const dialog = current.closest('dialog[open]');
+        const panel = dialog ? null : current.closest<HTMLElement>('.showcase-panel');
+        const host = dialog ?? panel ?? document.body;
+        const bounds = panel?.getBoundingClientRect();
+        const sx = panel && bounds ? bounds.width / panel.offsetWidth || 1 : 1;
+        const sy = panel && bounds ? bounds.height / panel.offsetHeight || 1 : 1;
+        style.position = panel ? 'absolute' : 'fixed';
+        style.left = ((left - (bounds?.left ?? 0)) / sx - (panel?.clientLeft ?? 0)) + 'px';
+        style.top = ((top - (bounds?.top ?? 0)) / sy - (panel?.clientTop ?? 0)) + 'px';
+        style.width = width / sx + 'px';
+        style.height = height / sy + 'px';
         const radius = getComputedStyle(current).borderRadius;
         // Flat hit areas (including icon wrappers) get light without a rectangular rim.
         const flat = !radius || radius === '0px';
         // The overlay lives outside the zoomed sidebar/settings tree.
-        const zoom = (current as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1;
+        const zoom = ((current as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1) / sx;
         style.borderRadius = flat ? 'min(12px, 30%)' :
             radius.replace(/([\d.]+)px/g, (_, px) => Number(px) * zoom + 'px');
         light.classList.toggle('is-flat', flat);
@@ -91,7 +100,6 @@ export function attachGlassHover() {
         style.setProperty('--glint-angle', (115 + 70*u - 45*v) + 'deg');
         style.setProperty('--glint-size', Math.min(140, Math.max(38, width*.6)) + 'px');
         light.classList.toggle('is-pressed', pressed);
-        const host = current.closest('dialog[open]') || document.body;
         if (light.parentElement !== host) host.appendChild(light);
         // Follow existing hover transitions, then go completely idle.
         if (now < trackingUntil) frame = requestAnimationFrame(paint);

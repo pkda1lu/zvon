@@ -5,12 +5,24 @@ import { SettingsToggle } from './SettingsUI';
 const OptimizationSettings: React.FC = () => {
     const { 
         reduceMotion, setReduceMotion,
+        snow, setSnow,
         performanceMode, setPerformanceMode, theme, liquidGlass, setLiquidGlass
     } = useAppearance();
 
     return (
         <div className="settings-content-inner">
             <h2 className="settings-page-title">Оптимизация</h2>
+            <div className="settings-card">
+                <div className="settings-row">
+                    <div className="settings-row-text">
+                        <h3>Лёгкий снег</h3>
+                        <p>{reduceMotion || performanceMode
+                            ? 'Снег приостановлен настройками анимации или производительности.'
+                            : 'По умолчанию снег идёт с декабря по февраль. Ваш выбор сохранится на этом устройстве.'}</p>
+                    </div>
+                    <SettingsToggle label="Лёгкий снег" checked={snow} onChange={setSnow} />
+                </div>
+            </div>
             <p className="settings-description">Настройте визуальные эффекты для повышения производительности на слабых устройствах.</p>
             
             <div className="settings-card">

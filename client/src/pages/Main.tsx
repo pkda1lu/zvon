@@ -26,6 +26,7 @@ import { useNavigate } from 'react-router-dom';
 import { setNavIntent, OPEN_NOTIFICATION_EVENT } from '../utils/navIntents';
 import { useWindowSettings } from '../contexts/WindowSettingsContext';
 import { useMediaStatus } from '../utils/mediaStatus';
+import Snowfall from '../components/Snowfall';
 import { useGestureSettings } from '../contexts/GestureSettingsContext';
 import VerificationWarning from '../components/VerificationWarning';
 import PostAnnouncements from '../components/posts/PostAnnouncements';
@@ -98,7 +99,7 @@ const FULL_WIDTH_STYLE: React.CSSProperties = { width: '100%' };
 
 const Main: React.FC = () => {
   const { user, logout, updateUser, updateGlobalUser } = useAuth();
-  const { pageScales, interfaceScale } = useAppearance();
+  const { pageScales, interfaceScale, snow, reduceMotion, performanceMode } = useAppearance();
   const brand = getBrand();
   const { socket } = useSocket();
   const { activeChannelId, leaveChannel } = useVoice();
@@ -1868,6 +1869,7 @@ const Main: React.FC = () => {
       className={`main-container ${isMobile ? 'is-mobile' : ''} view-${mobileView} ${(!!(selectedChannel || selectedDM) && mobileView === 'content') ? 'in-conversation' : ''}`}
     >
       {titleSlot ? createPortal(recapButton, titleSlot) : recapButton}
+      {snow && !reduceMotion && !performanceMode && <Snowfall />}
       {/* --- SIDEBARS AREA --- */}
       {isMobile ? (
         <div className="mobile-sidebars-wrap">

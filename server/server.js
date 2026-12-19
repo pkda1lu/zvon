@@ -569,7 +569,8 @@ function setRoomPosition(channelId, userId, pos) {
   const key = String(channelId);
   let m = roomPositionsByChannel.get(key);
   if (!m) { m = new Map(); roomPositionsByChannel.set(key, m); }
-  m.set(String(userId), pos);
+  const avatar = m.get(String(userId))?.avatar;
+  m.set(String(userId), avatar ? { ...pos, avatar } : pos);
 }
 function removeRoomPosition(channelId, userId) {
   const m = roomPositionsByChannel.get(String(channelId));
@@ -1931,11 +1932,42 @@ io.on('connection', (socket) => {
 
   // 3D-комната: пользователь перетащил свою аватарку. Рассылаем позицию всем
   // прочим участникам того же голосового канала.
+  socket.on('room-avatar-change', (data) => {
+    const { channelId, avatar } = data || {};
+    if (!channelId || String(socket.voiceChannelId || '') !== String(channelId)) return;
+    if (avatar !== 'male' && avatar !== 'female') return;
+    const userId = String(socket.userId);
+    const pos = roomPositionsByChannel.get(String(channelId))?.get(userId);
+    if (!pos || pos.avatar === avatar) return;
+    pos.avatar = avatar;
+    socket.to(`voice-channel-${channelId}`).emit('room-avatar-change', { channelId, userId, avatar });
+  });
+
   socket.on('room-position-update', (data) => {
     const { channelId, x, z } = data || {};
     if (!channelId || String(socket.voiceChannelId || '') !== String(channelId)) return;
-    if (typeof x !== 'number' || typeof z !== 'number') return;
-    const pos = { x: Math.max(-20, Math.min(20, x)), z: Math.max(-20, Math.min(20, z)) };
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return;
+    const seat = data.seat;
+    const userId = String(socket.userId);
+    if (seat != null) {
+      if (!Number.isInteger(seat) || seat < 0 || seat >= 16) return;
+      const positions = roomPositionsByChannel.get(String(channelId));
+      if (positions) {
+        for (const [other, position] of positions) {
+          if (other !== userId && position.seat === seat) {
+            socket.emit('room-seat-busy', { channelId, seat });
+            return;
+          }
+        }
+      }
+      // Same four tables and clockwise chair order as roomModels.ts.
+      const [dx, dz] = [[0, 1], [1, 0], [0, -1], [-1, 0]][seat % 4];
+      const pos = { seat, x: (seat < 8 ? -6 : 6) + dx * 1.37, z: (seat % 8 < 4 ? -5 : 5) + dz * 1.37 };
+      setRoomPosition(channelId, userId, pos);
+      io.to(`voice-channel-${channelId}`).emit('room-position-update', { channelId, userId, ...pos });
+      return;
+    }
+    const pos = { x: Math.max(-13.5, Math.min(13.5, x)), z: Math.max(-13.5, Math.min(13.5, z)), sprint: data.sprint === true };
     setRoomPosition(channelId, socket.userId, pos);
     socket.to(`voice-channel-${channelId}`).emit('room-position-update', { channelId, userId: String(socket.userId), ...pos });
   });
