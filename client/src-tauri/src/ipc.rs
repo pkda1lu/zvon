@@ -65,6 +65,15 @@ pub async fn ipc_invoke(app: AppHandle, window: WebviewWindow, channel: String, 
             }
             Err("Прежнее миниокно трансляции ещё закрывается. Повторите попытку.".into())
         }
+        "media:playing" if window.label() == "main" => {
+            let music = arg(&args, 0).as_bool().unwrap_or(false);
+            let video = arg(&args, 1).as_bool().unwrap_or(false);
+            if !(music || video) || !state.settings.lock().activity_detection_enabled {
+                return Ok(Value::Null);
+            }
+            tokio::time::timeout(Duration::from_secs(4), crate::media_status::playing(music, video))
+                .await.map_err(|_| "Windows Media timeout".to_string())
+        }
         "game-integration:status" => {
             let app = app.clone();
             tauri::async_runtime::spawn_blocking(move || crate::gsi::status(&app)).await.map_err(|e| e.to_string())

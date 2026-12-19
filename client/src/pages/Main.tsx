@@ -25,6 +25,7 @@ import { useInbox, InboxItem } from '../contexts/InboxContext';
 import { useNavigate } from 'react-router-dom';
 import { setNavIntent, OPEN_NOTIFICATION_EVENT } from '../utils/navIntents';
 import { useWindowSettings } from '../contexts/WindowSettingsContext';
+import { useMediaStatus } from '../utils/mediaStatus';
 import { useGestureSettings } from '../contexts/GestureSettingsContext';
 import VerificationWarning from '../components/VerificationWarning';
 import PostAnnouncements from '../components/posts/PostAnnouncements';
@@ -113,7 +114,7 @@ const Main: React.FC = () => {
       showAlert(msg, 'Не удалось начать переписку');
     }
   };
-  const { streamerModeEnabled, changeStatusToStreaming } = useWindowSettings();
+  const { streamerModeEnabled, changeStatusToStreaming, activityDetectionEnabled } = useWindowSettings();
   const { settings: gestureSettings } = useGestureSettings();
 
   // Канал, к которому надо перейти по уведомлению, но серверы ещё не загружены.
@@ -658,6 +659,7 @@ const Main: React.FC = () => {
       const channelId = e.detail.channelId;
       const srv = servers.find(s => s._id === srvId);
       if (srv) {
+        setShowShowcase(false);
         setSelectedServer(srv);
         // Явно указанный канал (напр. клик по "друзья в голосовом" в Активных контактах)
         // имеет приоритет над каналом по умолчанию.
@@ -833,6 +835,7 @@ const Main: React.FC = () => {
   // back to the most-recently-opened mini-app. If neither, clear activity.
   // Minimizing a mini-app does NOT clear activity — it keeps running.
   const [currentGameActivity, setCurrentGameActivity] = useState<any>(null);
+  const mediaStatus = useMediaStatus(!!socket && activityDetectionEnabled && !streamerModeEnabled && currentGameActivity?.type !== 'playing');
 
   useEffect(() => {
     // @ts-ignore
@@ -889,7 +892,11 @@ const Main: React.FC = () => {
       return;
     }
 
-    if (currentGameActivity) {
+    if (mediaStatus) {
+      socket.emit('activity-update', mediaStatus);
+      return;
+    }
+    if (currentGameActivity && activityDetectionEnabled) {
       socket.emit('activity-update', currentGameActivity);
       return;
     }
@@ -910,7 +917,7 @@ const Main: React.FC = () => {
     // ВАЖНО: streamerModeEnabled/changeStatusToStreaming тоже в зависимостях —
     // иначе при выключении режима стримера эффект не перезапускался и активность
     // «streaming» зависала (и тянула битую картинку /api/uploads/streaming → 404).
-  }, [socket, currentGameActivity, openMiniApps, streamerModeEnabled, changeStatusToStreaming]);
+  }, [socket, currentGameActivity, mediaStatus, activityDetectionEnabled, openMiniApps, streamerModeEnabled, changeStatusToStreaming]);
 
   // Auto-open a collaborative mini-app (e.g. watch-together) when another member
   // of our voice channel starts a session, or when we join a channel that already
@@ -1312,9 +1319,10 @@ const Main: React.FC = () => {
 
     socket.on('call-offer', handleCallOffer);
     socket.on('server-member-updated', handleServerMemberUpdate);
-    const handlePartnershipUpdate = ({ serverId, partnership }: { serverId: string; partnership: Server['partnership'] }) => {
-      setServers(previous => previous.map(server => server._id === serverId ? { ...server, partnership } : server));
-      setSelectedServer(previous => previous?._id === serverId ? { ...previous, partnership } : previous);
+    const handlePartnershipUpdate = ({ serverId, partnership, partnerName, partnerAvatar }: { serverId: string } & Pick<Server, 'partnership' | 'partnerName' | 'partnerAvatar'>) => {
+      const patch = partnerName === undefined ? { partnership } : { partnership, partnerName, partnerAvatar };
+      setServers(previous => previous.map(server => server._id === serverId ? { ...server, ...patch } : server));
+      setSelectedServer(previous => previous?._id === serverId ? { ...previous, ...patch } : previous);
     };
     socket.on('server-updated', handleServerUpdate);
     socket.on('server-partnership-updated', handlePartnershipUpdate);

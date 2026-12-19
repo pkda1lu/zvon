@@ -6,7 +6,7 @@
 const MAX_SESSION_SECONDS = 24 * 60 * 60; // защита от мусорных значений
 const MIN_SESSION_SECONDS = 5;            // не засчитываем «промахи»
 
-function recordGameSession(user, prevActivity, nextActivity) {
+function recordGameSession(user, prevActivity, nextActivity, timeZone) {
   if (!user || !prevActivity || prevActivity.type !== 'playing' || !prevActivity.name) return false;
   // Та же игра продолжается — сессия не завершилась.
   if (nextActivity && nextActivity.type === 'playing' && nextActivity.name === prevActivity.name) return false;
@@ -14,8 +14,9 @@ function recordGameSession(user, prevActivity, nextActivity) {
   const startRaw = prevActivity.timestamps && prevActivity.timestamps.start;
   if (!startRaw) return false;
   const startMs = startRaw > 1e12 ? startRaw : startRaw * 1000; // допускаем секунды и миллисекунды
-  const seconds = Math.floor((Date.now() - startMs) / 1000);
-  if (seconds < MIN_SESSION_SECONDS || seconds > MAX_SESSION_SECONDS) return false;
+  const endMs = Date.now();
+  const seconds = Math.floor((endMs - startMs) / 1000);
+  if (!Number.isFinite(seconds) || seconds < MIN_SESSION_SECONDS || seconds > MAX_SESSION_SECONDS) return false;
 
   if (!Array.isArray(user.gameStats)) user.gameStats = [];
   const image = (prevActivity.assets && prevActivity.assets.largeImage) || null;
@@ -28,7 +29,27 @@ function recordGameSession(user, prevActivity, nextActivity) {
     user.gameStats.push({ name: prevActivity.name, image, totalSeconds: seconds, lastPlayedAt: new Date() });
   }
   user.markModified('gameStats');
+  if (user._id && !prevActivity.miniAppData && typeof prevActivity.name === 'string' && prevActivity.name.length <= 150) {
+    const AnnualGame = require('../models/AnnualGame');
+    for (const [year, value] of splitYears(startMs, endMs, timeZone)) {
+      AnnualGame.updateOne({ user: user._id, year, name: prevActivity.name },
+        { $inc: { totalSeconds: value } }, { upsert: true })
+        .catch(err => console.error('[Recap] Game counter update failed', err.message));
+    }
+  }
   return true;
+}
+
+function splitYears(start, end, zone) {
+  const { createStatsCalendar } = require('./statsCalendar');
+  let calendar;
+  try { calendar = createStatsCalendar(zone); } catch { calendar = createStatsCalendar('UTC'); }
+  const year = Number(calendar.dayKey(new Date(start)).slice(0, 4));
+  const total = Math.floor((end - start) / 1000);
+  if (calendar.dayKey(new Date(end)).startsWith(String(year))) return [[year, total]];
+  const boundary = +calendar.startOfDay(`${year + 1}-01-01`);
+  const first = Math.floor((boundary - start) / 1000);
+  return [[year, first], [year + 1, total - first]].filter(([, value]) => value > 0);
 }
 
 // Топ-N игр по времени (для отдачи в профиле).
@@ -40,4 +61,4 @@ function getTopGames(user, limit = 3) {
     .map(g => ({ name: g.name, image: g.image || null, totalSeconds: g.totalSeconds || 0, lastPlayedAt: g.lastPlayedAt }));
 }
 
-module.exports = { recordGameSession, getTopGames };
+module.exports = { recordGameSession, getTopGames, splitYears };

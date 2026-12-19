@@ -673,7 +673,7 @@ const MiniAppWindow: React.FC<MiniAppWindowProps> = ({ app, onClose, onMinimize,
                 transformOrigin: '0 0',
                 pointerEvents: minimized ? 'none' : 'auto',
             }}
-            initial={{ opacity: 0, scale: 0.92 }}
+            initial={false}
             animate={
                 minimized
                     ? {
@@ -686,7 +686,10 @@ const MiniAppWindow: React.FC<MiniAppWindowProps> = ({ app, onClose, onMinimize,
                       }
                     : { opacity: 1, scale: 1, x: 0, y: 0 }
             }
-            transition={{ type: 'spring', stiffness: 320, damping: 34, mass: 0.85 }}
+            transition={minimized ? { type: 'spring', stiffness: 320, damping: 34, mass: 0.85 } : {
+                type: 'spring', stiffness: 390, damping: 31, mass: .78,
+                opacity: { duration: .18, ease: 'easeOut' },
+            }}
         >
             <div className="miniapp-header" onMouseDown={handleMouseDown}>
                 <div className="header-info">

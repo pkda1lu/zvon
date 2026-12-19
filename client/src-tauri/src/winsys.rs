@@ -114,6 +114,7 @@ pub fn pid_of_window(hwnd: isize) -> u32 {
 }
 
 pub struct Foreground {
+    pub pid: u32,
     pub exe: String,
     pub title: String,
 }
@@ -135,7 +136,7 @@ pub fn foreground() -> Option<Foreground> {
             .and_then(|p| p.rsplit('\\').next().map(String::from))
             .or_else(|| exe_name_of(pid))
             .unwrap_or_default();
-        Some(Foreground { exe, title: window_text(hwnd) })
+        Some(Foreground { pid, exe, title: window_text(hwnd) })
     }
 }
 

@@ -3,6 +3,7 @@
 //! что раньше делал Node, — здесь.
 
 mod activity;
+mod media_status;
 mod pip_geometry;
 mod gsi;
 mod audio;

@@ -1396,7 +1396,7 @@ io.on('connection', (socket) => {
       }
 
       // Enrich with SteamGridDB icons if it's a game and icons are missing OR remote
-      if (activity && activity.name && (!activity.assets || !activity.assets.largeImage || activity.assets.largeImage.startsWith('http'))) {
+      if (activity?.type === 'playing' && activity.name && (!activity.assets || !activity.assets.largeImage || activity.assets.largeImage.startsWith('http'))) {
         try {
           const { getGameIcon } = require('./utils/steamGridDB');
           const iconUrl = await getGameIcon(activity.name);
@@ -1413,7 +1413,7 @@ io.on('connection', (socket) => {
       try {
         const { recordGameSession } = require('./utils/gamePlaytime');
         const prevActivity = user.activity && user.activity.toObject ? user.activity.toObject() : user.activity;
-        recordGameSession(user, prevActivity, activity);
+        recordGameSession(user, prevActivity, activity, socket.handshake.auth?.timeZone);
       } catch (e) { console.error('Playtime accumulation error:', e); }
 
       user.activity = activity;
@@ -2171,7 +2171,7 @@ io.on('connection', (socket) => {
           try {
             const { recordGameSession } = require('./utils/gamePlaytime');
             const prevActivity = user.activity && user.activity.toObject ? user.activity.toObject() : user.activity;
-            recordGameSession(user, prevActivity, remaining);
+            recordGameSession(user, prevActivity, remaining, socket.handshake.auth?.timeZone);
           } catch (e) { console.error('Playtime flush error:', e); }
           user.activity = remaining;
           await user.save();
@@ -2188,7 +2188,7 @@ io.on('connection', (socket) => {
           try {
             const { recordGameSession } = require('./utils/gamePlaytime');
             const prevActivity = user.activity && user.activity.toObject ? user.activity.toObject() : user.activity;
-            recordGameSession(user, prevActivity, null);
+            recordGameSession(user, prevActivity, null, socket.handshake.auth?.timeZone);
           } catch (e) { console.error('Playtime flush error:', e); }
           user.status = 'offline'; user.activity = null; await user.save();
           io.emit('user-updated', { _id: user._id, status: 'offline', activity: null });

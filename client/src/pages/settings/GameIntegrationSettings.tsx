@@ -38,7 +38,7 @@ const GameIntegrationSettings: React.FC = () => {
     <div className="settings-section-title">Подробная игровая активность</div>
     <div className="settings-card">
       <div className="settings-row">
-        <div className="settings-row-text"><h3>Dota 2 и Counter-Strike 2</h3><p>Показывать состояние игры, игровое время Dota 2, карту и счёт CS2. Точный режим отображается, только если игра его сообщает.</p></div>
+        <div className="settings-row-text"><h3>Показывать подробности игры</h3><p>Для распознанных игр показываем платформу, если удалось определить Steam или Epic Games. Dota 2 и Counter-Strike 2 также могут передавать сведения о матче.</p></div>
         {supported && status && <div aria-busy={busy} style={{ pointerEvents: busy ? 'none' : undefined }}><SettingsToggle checked={status.enabled} onChange={value => { void perform('game-integration:enabled', value); }} /></div>}
       </div>
       {!supported ? <p className="settings-description">Доступно в настольном клиенте Звона на Tauri.</p> : <>
@@ -48,7 +48,7 @@ const GameIntegrationSettings: React.FC = () => {
           <div className="settings-row-text"><h3>{game.id === 'dota2' ? 'Dota 2' : 'Counter-Strike 2'}</h3><p>{!game.available ? 'Игра не найдена в библиотеках Steam.' : game.receiving ? 'Данные от игры поступают.' : game.installed ? status.enabled ? 'Подключено. Ожидание данных от игры.' : 'Конфигурация установлена. Подробная активность выключена.' : 'Нужно установить конфигурацию Game State Integration.'}</p></div>
           <button className="settings-btn secondary" disabled={busy || !game.available} onClick={() => { void perform('game-integration:install', game.id); }}>{game.installed ? 'Переустановить' : 'Подключить'}</button>
         </div>)}
-        <p className="settings-description">Для Dota 2: Steam → свойства игры → параметры запуска → добавьте <code>-gamestateintegration</code>. После подключения перезапустите игру. Звон создаёт только свой конфигурационный файл; параметры Steam не меняются.</p>
+        <p className="settings-description">При запуске Звон автоматически добавляет недостающие файлы интеграции для установленных Dota 2 и CS2. Для Dota 2 добавьте <code>-gamestateintegration</code> в параметры запуска игры в Steam. После подключения перезапустите игру.</p>
         <p className="settings-description">При выключенном обнаружении активности данные не публикуются. Настройки видимости профиля продолжают действовать.</p>
         {notice && <p role="status" className="settings-description">{notice}</p>}
         {error && <p role="alert" style={{ color: 'var(--danger)', overflowWrap: 'anywhere' }}>{error}</p>}

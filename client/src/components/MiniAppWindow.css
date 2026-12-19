@@ -11,6 +11,19 @@
     min-height: 300px;
 }
 
+/* Mount independently of the route's initial=false presence boundary.
+   The window uses a top-left transform origin for minimizing to the rail. */
+@media (prefers-reduced-motion: no-preference) {
+    body:not([data-reduce-motion="force"]) .miniapp-window {
+        animation: miniapp-open .29s cubic-bezier(.18,.82,.22,1);
+    }
+}
+@keyframes miniapp-open {
+    from { opacity: 0; scale: .91; translate: 4.5% calc(4.5% + 18px); }
+    70% { opacity: 1; }
+    to { scale: 1; translate: 0 0; }
+}
+
 @media (max-width: 768px) {
     .miniapp-window.miniapp-active-fullscreen,
     .miniapp-window {

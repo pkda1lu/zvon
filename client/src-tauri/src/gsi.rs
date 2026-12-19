@@ -51,12 +51,13 @@ pub fn set_enabled(app: &AppHandle, enabled: bool) -> Result<Value, String> {
         gsi.config = config;
         if !enabled { gsi.latest.clear(); }
     }
+    if enabled { connect_installed(app); }
     state.scan_now();
     Ok(status(app))
 }
 
 // VDF quoted tokens, including escaped Windows paths and library names with spaces.
-fn tokens(raw: &str) -> Vec<String> {
+pub(crate) fn tokens(raw: &str) -> Vec<String> {
     let mut result = Vec::new();
     let mut chars = raw.chars();
     while let Some(c) = chars.next() {
@@ -99,6 +100,28 @@ fn config_text(game: &str, token: &str) -> String {
         else { "\"provider\" \"1\"\n\"map\" \"1\"\n\"player_id\" \"1\"\n\"round\" \"1\"" };
     format!("\"Zvon Game State Integration\"\n{{\n\"uri\" \"http://127.0.0.1:{PORT}/gsi/{game}\"\n\"timeout\" \"5.0\"\n\"buffer\" \"0.1\"\n\"throttle\" \"5.0\"\n\"heartbeat\" \"10.0\"\n\"auth\" {{ \"token\" \"{token}\" }}\n\"data\" {{\n{data}\n}}\n}}\n")
 }
+fn write_missing(path: &std::path::Path, data: &str) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(path)?;
+    file.write_all(data.as_bytes())
+}
+
+pub fn connect_installed(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    if !state.settings.lock().activity_detection_enabled { return; }
+    for game in ["dota2", "cs2"] {
+        let Some(dir) = installed_game(game) else { continue };
+        let path = dir.join("gamestate_integration_zvon.cfg");
+        if path.exists() { continue; }
+        let gsi = state.gsi.lock();
+        if !gsi.config.enabled || !gsi.listening { return; }
+        if persist(app, &gsi.config).is_err() { return; }
+        let result = std::fs::create_dir_all(&dir)
+            .and_then(|_| write_missing(&path, &config_text(game, &gsi.config.token)));
+        if let Err(err) = result { log::warn!("[gsi] {game} auto setup: {err}"); }
+    }
+}
+
 pub fn install(app: &AppHandle, game: &str) -> Result<Value, String> {
     if !["dota2", "cs2"].contains(&game) { return Err("Неизвестная игра".into()); }
     let dir = installed_game(game).ok_or("Игра не найдена в библиотеках Steam. Запустите Steam и установите игру.")?;
@@ -173,11 +196,14 @@ pub fn summarize(game: &str, v: &Value) -> Value {
     json!({ "state": state, "details": format!("{map}{score}") })
 }
 pub fn enrich(app: &AppHandle, mut meta: Value) -> Value {
-    let name = text(&meta, "/name").to_lowercase();
-    let game = match name.as_str() { "dota 2" => "dota2", "counter-strike 2" => "cs2", _ => return meta };
+    if meta["type"] != "game" { return meta; }
+    let platform = meta.as_object_mut().and_then(|m| m.remove("platform"));
     let state = app.state::<AppState>();
     let gsi = state.gsi.lock();
     if !gsi.config.enabled { return meta; }
+    if let Some(platform) = platform { meta["state"] = platform; }
+    let name = text(&meta, "/name").to_lowercase();
+    let game = match name.as_str() { "dota 2" => "dota2", "counter-strike 2" => "cs2", _ => return meta };
     if let Some((_, summary)) = gsi.latest.get(game).filter(|(t, _)| t.elapsed() < TTL) {
         meta["state"] = summary["state"].clone();
         meta["details"] = summary["details"].clone();
@@ -242,6 +268,8 @@ pub async fn run(app: AppHandle) {
         Ok(l) => l, Err(e) => { log::warn!("[gsi] local listener unavailable: {e}"); return; }
     };
     app.state::<AppState>().gsi.lock().listening = true;
+    let setup = app.clone();
+    tauri::async_runtime::spawn_blocking(move || connect_installed(&setup));
     let limit = Arc::new(Semaphore::new(16));
     while let Ok((mut stream, _)) = listener.accept().await {
         let Ok(permit) = limit.clone().try_acquire_owned() else { continue; };
@@ -259,6 +287,14 @@ pub async fn run(app: AppHandle) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn auto_setup_never_overwrites_config() {
+        let path = std::env::temp_dir().join(uuid::Uuid::new_v4().to_string());
+        super::write_missing(&path, "original").unwrap();
+        assert!(super::write_missing(&path, "replacement").is_err());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "original");
+        std::fs::remove_file(path).unwrap();
+    }
     use super::*;
     #[test] fn dota_clock_and_modes() {
         let v = json!({"map":{"game_state":"DOTA_GAMERULES_STATE_GAME_IN_PROGRESS","game_mode":23,"clock_time":1478}});

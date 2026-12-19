@@ -230,7 +230,9 @@ const ActiveContacts: React.FC<ActiveContactsProps> = ({ friends, servers = [], 
                                 <div className="active-user-details">
                                     <span className="active-username">{friend.displayName || friend.username}</span>
                                     <span className="active-activity-name">
-                                        {friend.activity?.name} — {friend.activity?.timestamps?.start ? formatTime(friend.activity.timestamps.start) : 'только что'}
+                                        {friend.activity?.type === 'listening' ? 'Слушает музыку'
+                                            : friend.activity?.type === 'watching' ? 'Смотрит видео'
+                                            : <>{friend.activity?.name} — {friend.activity?.timestamps?.start ? formatTime(friend.activity.timestamps.start) : 'только что'}</>}
                                     </span>
                                 </div>
                             </div>
@@ -253,7 +255,10 @@ const ActiveContacts: React.FC<ActiveContactsProps> = ({ friends, servers = [], 
                                         {friend.activity?.name}
                                     </div>
                                     <div className="active-game-subtitle">
-                                        {friend.activity?.state || (friend.activity?.type === 'playing' ? 'Играет' : 'В эфире')}
+                                        {friend.activity?.state || (friend.activity?.type === 'playing' ? 'Играет'
+                                            : friend.activity?.type === 'listening' ? 'Слушает музыку'
+                                            : friend.activity?.type === 'watching' ? 'Смотрит видео'
+                                            : friend.activity?.type === 'streaming' ? 'В эфире' : 'В приложении')}
                                         {friend.activity?.details && <> · {friend.activity.details}</>}
                                     </div>
                                 </div>

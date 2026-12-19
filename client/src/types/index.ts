@@ -179,6 +179,8 @@ export interface Server {
   name: string;
   description?: string;
   partnership?: keyof typeof SERVER_PARTNERSHIP_LABELS | null;
+  partnerName?: string;
+  partnerAvatar?: string;
   icon?: string;
   banner?: string;
   bannerColor?: string;

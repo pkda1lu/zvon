@@ -18,7 +18,7 @@ const scores = [
 
 type Portrait = { name: string; avatar?: string };
 type Favorite = { members?: Portrait[]; icon?: string; name: string; seconds: number };
-type Recap = { variant: number; stats: { apps?: { name: string; avatar?: string }[]; game?: { name: string; image?: string; totalSeconds: number }; messages: number; seconds: number; longest: number; server?: Favorite; contact?: Favorite } };
+type Recap = { variant: number; stats: { apps?: { name: string; avatar?: string }[]; game?: { name: string; image?: string; totalSeconds: number }; messages: number; seconds: number; longest: number; server?: Favorite; contact?: Favorite; companion?: Favorite } };
 
 function gameMovie(name = '') {
     const key = name.toLowerCase().replace(/[^a-z0-9а-я]/g, '');
@@ -61,7 +61,7 @@ function yearOrbit({ apps, messages, seconds, longest, server }: Recap['stats'])
     };
 }
 
-function buildScenes({ messages, seconds, longest, server, contact, game, apps = [] }: Recap['stats'], orbit: ReturnType<typeof yearOrbit>) {
+function buildScenes({ messages, seconds, longest, server, contact, companion, game, apps = [] }: Recap['stats'], orbit: ReturnType<typeof yearOrbit>) {
     const count = messages.toLocaleString('ru-RU');
     const pick = (...options: string[]) => options[Math.floor(Math.random() * options.length)];
     const list = [
@@ -77,7 +77,10 @@ function buildScenes({ messages, seconds, longest, server, contact, game, apps =
         [duration(longest), 'за один раз', longest ? pick('Твой самый долгий разговор года.', 'Рекорд этого года по времени в голосе без перерыва.', 'Вот сколько длилась твоя самая длинная голосовая сессия.') : pick('Первый разговор ещё впереди.', 'В этом году без голосовых рекордов.')],
         server ? [server.name, 'твой сервер', duration(server.seconds) + pick(' в голосе. Здесь ты задерживался дольше всего.', ' в голосовых каналах. Похоже, здесь свои.', ' на связи. Первое место среди твоих серверов.')]
             : ['Твой сервер', 'ещё впереди', pick('Пока нет записей о времени в голосовых каналах.', 'В этом году без встреч в голосовых каналах доступных серверов.')],
-        contact ? [contact.name, 'на связи', duration(contact.seconds) + pick(' в личных звонках. Больше, чем с кем-либо ещё.', ' разговоров один на один. Вот она, твоя команда на двоих.', ' в личных звонках. У вас точно было что обсудить.')]
+        companion ? [companion.name, 'твой напарник года',
+            `Вы провели вместе ${duration(companion.seconds)} в голосовых каналах серверов. Больше, чем с кем-либо ещё.` +
+            (contact ? ` А в личных звонках твой главный собеседник — ${contact.name} (${duration(contact.seconds)}).` : '')]
+            : contact ? [contact.name, 'на связи', duration(contact.seconds) + pick(' в личных звонках. Больше, чем с кем-либо ещё.', ' разговоров один на один. Вот она, твоя команда на двоих.', ' в личных звонках. У вас точно было что обсудить.')]
             : ['Личные звонки', 'в Звоне', pick('В этом году без звонков один на один.', 'Личных звонков в истории за год пока нет.')],
     ];
     if (game) list.push([game.name, pick('твой фаворит', 'игра № 1', 'ещё катку?'),
@@ -126,11 +129,12 @@ function WinterPlayer({ variant, stats }: Recap) {
             if (url) image.src = url;
             return { image, label: Array.from(name || '?')[0] };
         }
+        const partner = stats.companion ?? stats.contact;
         return {
             members: stats.server?.members?.map(portrait) || [],
-            pair: stats.contact ? [
+            pair: partner ? [
                 portrait({ name: user?.username || 'Я', avatar: user?.avatar || undefined }),
-                portrait({ name: stats.contact.name, avatar: stats.contact.icon })
+                portrait({ name: partner.name, avatar: partner.icon })
             ] : [],
             apps: stats.apps?.slice(0, 12).map(portrait) || []
         };

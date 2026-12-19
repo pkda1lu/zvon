@@ -8,6 +8,74 @@ import { PlusIcon, TrashIcon } from '../../components/Icons';
 import { ServerProfileCardBody } from '../../components/ServerProfileCard';
 import SettingsPreviewContainer from '../../components/SettingsPreviewContainer';
 import { VerificationDisclosure } from '../../components/VerificationPanel';
+import PartnerBadge from '../../components/PartnerBadge';
+
+function PartnerEditor({ server, onServerUpdate }: Pick<Props, 'server' | 'onServerUpdate'>) {
+    const [name, setName] = useState(server.partnerName || '');
+    const [avatar, setAvatar] = useState<Blob | null>(null);
+    const [preview, setPreview] = useState('');
+    const [remove, setRemove] = useState(false);
+    const [crop, setCrop] = useState('');
+    const [busy, setBusy] = useState(false);
+    const input = useRef<HTMLInputElement>(null);
+    const { alert } = useDialog();
+    useEffect(() => {
+        if (!avatar) { setPreview(''); return; }
+        const url = URL.createObjectURL(avatar);
+        setPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [avatar]);
+    const image = preview || (remove ? '' : server.partnerAvatar);
+    const save = async () => {
+        const data = new FormData();
+        data.append('name', name.trim());
+        if (avatar) data.append('avatar', avatar, avatar.type === 'image/gif' ? 'badge.gif' : 'badge.jpg');
+        else if (remove) data.append('removeAvatar', 'true');
+        setBusy(true);
+        try {
+            const result = await axios.post(`/api/servers/${server._id}/partner-badge`, data);
+            onServerUpdate({ ...server, ...result.data });
+            setName(result.data.partnerName);
+            setAvatar(null);
+            setRemove(false);
+        } catch (error) {
+            await alert(axios.isAxiosError(error) && error.response?.data?.message || 'Не удалось сохранить плашку');
+        } finally { setBusy(false); }
+    };
+    return (
+        <section className="settings-card">
+            <h3 className="settings-section-title">Партнёрская плашка</h3>
+            <div className="settings-row">
+                <div className="settings-row-text"><p>Под названием сервера</p>
+                    <PartnerBadge partnership={server.partnership} partnerName={name.trim()} partnerAvatar={image} />
+                </div>
+            </div>
+            <input className="settings-input" aria-label="Название партнёра" placeholder="Название канала или проекта"
+                maxLength={40} value={name} disabled={busy} onChange={e => setName(e.target.value)} />
+            <input hidden ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => setCrop(String(reader.result));
+                reader.readAsDataURL(file);
+            }} />
+            <div className="settings-btn-group" style={{ flexWrap: 'wrap', marginTop: 12 }}>
+                <button className="settings-btn secondary" disabled={busy} onClick={() => input.current?.click()}>
+                    {image ? 'Заменить аватар' : 'Загрузить аватар'}
+                </button>
+                {image && <button className="settings-btn settings-btn-danger" disabled={busy}
+                    onClick={() => { setAvatar(null); setRemove(!!server.partnerAvatar); }}>Убрать аватар</button>}
+                <button className="settings-btn" onClick={save}
+                    disabled={busy || (!avatar && !remove && name.trim() === (server.partnerName || ''))}>
+                    {busy ? 'Сохранение…' : 'Сохранить плашку'}
+                </button>
+            </div>
+            {crop && <ImageCropper image={crop} aspect={1} cropShape="rect" title="Аватар партнёра"
+                onCancel={() => setCrop('')} onCropComplete={blob => { setAvatar(blob); setRemove(false); setCrop(''); }} />}
+        </section>
+    );
+}
 import { useAuth } from '../../contexts/AuthContext';
 
 interface Props {
@@ -242,6 +310,7 @@ const ServerProfileSettings: React.FC<Props> = ({ server, onServerUpdate }) => {
                         </div>
                     )}
                 </div>
+                {server.partnership && <PartnerEditor key={server._id} server={server} onServerUpdate={onServerUpdate} />}
                 {user && ownerId === user._id && <VerificationDisclosure key={server._id} target={{ kind: 'server', id: server._id }} />}
             </div>
 

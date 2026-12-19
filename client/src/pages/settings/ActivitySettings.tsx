@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useWindowSettings } from '../../contexts/WindowSettingsContext';
 import { SettingsToggle } from './SettingsUI';
 import GameIntegrationSettings from './GameIntegrationSettings';
+import { useMediaPreferences } from '../../utils/mediaStatus';
 import { GamepadIcon, MusicIcon, VideoIcon, LayoutGridIcon, PlusIcon, CloseIcon } from '../../components/Icons';
 
 interface ProcessItem {
@@ -11,6 +12,7 @@ interface ProcessItem {
 }
 
 const ActivitySettings: React.FC = () => {
+    const media = useMediaPreferences();
     const { 
         activityDetectionEnabled, setActivityDetectionEnabled,
         userApps, setUserApps
@@ -101,6 +103,27 @@ const ActivitySettings: React.FC = () => {
                 </div>
             </div>
 
+            {(window.electron as any)?.isTauri && <>
+                <div className="settings-section-title">Медиа Windows</div>
+                <div className="settings-card">
+                    <div className="settings-row">
+                        <div className="settings-row-text">
+                            <h3>Музыка и исполнитель</h3>
+                            <p>Показывать всем в профиле название трека и исполнителя.</p>
+                        </div>
+                        <SettingsToggle checked={media.music} onChange={v => media.set('music', v)} />
+                    </div>
+                    <div className="settings-row">
+                        <div className="settings-row-text">
+                            <h3>Видео и автор</h3>
+                            <p>Показывать всем в профиле название видео и его автора.</p>
+                        </div>
+                        <SettingsToggle checked={media.video} onChange={v => media.set('video', v)} />
+                    </div>
+                    <p className="settings-description">Данные поступают из плееров и браузеров. Во время игры и в режиме стримера подробности скрыты.</p>
+                    {(!activityDetectionEnabled || !media.allowed) && <p className="settings-description">Для публикации нужно включить обнаружение активности и видимость для всех.</p>}
+                </div>
+            </>}
             <GameIntegrationSettings />
 
             <div className="settings-section-title">Категории и приложения</div>

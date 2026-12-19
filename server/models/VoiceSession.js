@@ -44,5 +44,6 @@ const voiceSessionSchema = new mongoose.Schema({
 
 voiceSessionSchema.index({ joinedAt: 1, durationSeconds: 1 });
 voiceSessionSchema.index({ server: 1, joinedAt: 1 });
+voiceSessionSchema.index({ channel: 1, joinedAt: 1, leftAt: 1 });
 
 module.exports = mongoose.model('VoiceSession', voiceSessionSchema);

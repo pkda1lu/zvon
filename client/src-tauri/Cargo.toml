@@ -39,8 +39,11 @@ tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 tauri-plugin-updater = "2"
 tauri-plugin-autostart = "2"
 windows-core = "0.61"
+windows-future = { version = "0.2", features = ["std"] }
 webview2-com = "0.38"
 windows = { version = "0.61", features = [
+  "Media_Control",
+  "Foundation",
   "Win32_Foundation",
   "Win32_Graphics_Gdi",
   "Win32_Media_Audio",

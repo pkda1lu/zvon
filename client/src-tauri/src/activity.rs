@@ -1,6 +1,6 @@
 //! Определение активности (Rich Presence) и видимость оверлея.
 //!
-//! Логика перенесена из electron.js без изменений: переднее окно и запущенная
+//! Переднее окно и запущенная
 //! Steam-игра опрашиваются с адаптивным интервалом, известные приложения
 //! ищутся сначала среди настроенных пользователем, затем во встроенном списке.
 //! Разница только в источнике сведений — Win32 вместо powershell и tasklist.
@@ -30,6 +30,57 @@ const fn k(exe: &'static str, name: &'static str, icon: Option<&'static str>, ki
 
 static KNOWN_APPS: &[Known] = &[
     // Игры
+    k("RustClient.exe", "Rust", None, "game"),
+    k("GTA5.exe", "Grand Theft Auto V", None, "game"),
+    k("GTA5_Enhanced.exe", "Grand Theft Auto V Enhanced", None, "game"),
+    k("FiveM.exe", "FiveM", None, "game"),
+    k("RDR2.exe", "Red Dead Redemption 2", None, "game"),
+    k("r5apex.exe", "Apex Legends", None, "game"),
+    k("r5apex_dx12.exe", "Apex Legends", None, "game"),
+    k("Overwatch.exe", "Overwatch 2", None, "game"),
+    k("TslGame.exe", "PUBG: BATTLEGROUNDS", None, "game"),
+    k("RocketLeague.exe", "Rocket League", None, "game"),
+    k("WorldOfTanks.exe", "World of Tanks", None, "game"),
+    k("WorldOfWarships.exe", "World of Warships", None, "game"),
+    k("EscapeFromTarkov.exe", "Escape from Tarkov", None, "game"),
+    k("Minecraft.Windows.exe", "Minecraft Bedrock", None, "game"),
+    k("StarRail.exe", "Honkai: Star Rail", None, "game"),
+    k("ZenlessZoneZero.exe", "Zenless Zone Zero", None, "game"),
+    k("Cyberpunk2077.exe", "Cyberpunk 2077", None, "game"),
+    k("witcher3.exe", "The Witcher 3: Wild Hunt", None, "game"),
+    k("eldenring.exe", "ELDEN RING", None, "game"),
+    k("Terraria.exe", "Terraria", None, "game"),
+    k("Stardew Valley.exe", "Stardew Valley", None, "game"),
+    k("RainbowSix.exe", "Rainbow Six Siege", None, "game"),
+    k("RainbowSix_DX11.exe", "Rainbow Six Siege", None, "game"),
+    k("GeometryDash.exe", "Geometry Dash", None, "game"),
+    k("osu!.exe", "osu!", None, "game"),
+    k("Wow.exe", "World of Warcraft", None, "game"),
+    k("WowClassic.exe", "World of Warcraft Classic", None, "game"),
+    k("Hearthstone.exe", "Hearthstone", None, "game"),
+    k("Diablo IV.exe", "Diablo IV", None, "game"),
+    k("SC2_x64.exe", "StarCraft II", None, "game"),
+    k("Warframe.x64.exe", "Warframe", None, "game"),
+    k("DayZ_x64.exe", "DayZ", None, "game"),
+    k("Phasmophobia.exe", "Phasmophobia", None, "game"),
+    k("Lethal Company.exe", "Lethal Company", None, "game"),
+    k("DeadByDaylight-Win64-Shipping.exe", "Dead by Daylight", None, "game"),
+    k("EuroTruckSimulator2.exe", "Euro Truck Simulator 2", None, "game"),
+    k("eurotrucks2.exe", "Euro Truck Simulator 2", None, "game"),
+    k("ForzaHorizon5.exe", "Forza Horizon 5", None, "game"),
+    k("hoi4.exe", "Hearts of Iron IV", None, "game"),
+    k("Factorio.exe", "Factorio", None, "game"),
+    k("BaldurGate3.exe", "Baldur's Gate 3", None, "game"),
+    k("bg3.exe", "Baldur's Gate 3", None, "game"),
+    k("bg3_dx11.exe", "Baldur's Gate 3", None, "game"),
+    k("sims4.exe", "The Sims 4", None, "game"),
+    k("TS4_x64.exe", "The Sims 4", None, "game"),
+    k("Among Us.exe", "Among Us", None, "game"),
+    k("Destiny2.exe", "Destiny 2", None, "game"),
+    k("Marvel-Win64-Shipping.exe", "Marvel Rivals", None, "game"),
+    k("PathOfExile.exe", "Path of Exile", None, "game"),
+    k("PathOfExileSteam.exe", "Path of Exile", None, "game"),
+    k("PathOfExile2.exe", "Path of Exile 2", None, "game"),
     k("VALORANT-Win64-Shipping.exe", "VALORANT", Some("https://static-cdn.jtvnw.net/ttv-boxart/516575_IGDB-285x380.jpg"), "game"),
     k("VALORANT.exe", "VALORANT", Some("https://static-cdn.jtvnw.net/ttv-boxart/516575_IGDB-285x380.jpg"), "game"),
     k("cs2.exe", "Counter-Strike 2", Some("https://static-cdn.jtvnw.net/ttv-boxart/32399_IGDB-285x380.jpg"), "game"),
@@ -37,7 +88,6 @@ static KNOWN_APPS: &[Known] = &[
     k("dota2.exe", "Dota 2", Some("https://static-cdn.jtvnw.net/ttv-boxart/29595_IGDB-285x380.jpg"), "game"),
     k("League of Legends.exe", "League of Legends", Some("https://static-cdn.jtvnw.net/ttv-boxart/21779_IGDB-285x380.jpg"), "game"),
     k("Minecraft.exe", "Minecraft", Some("https://static-cdn.jtvnw.net/ttv-boxart/27471_IGDB-285x380.jpg"), "game"),
-    k("javaw.exe", "Minecraft", Some("https://static-cdn.jtvnw.net/ttv-boxart/27471_IGDB-285x380.jpg"), "game"),
     k("RobloxPlayerBeta.exe", "Roblox", Some("https://static-cdn.jtvnw.net/ttv-boxart/23020_IGDB-285x380.jpg"), "game"),
     k("Roblox.exe", "Roblox", Some("https://static-cdn.jtvnw.net/ttv-boxart/23020_IGDB-285x380.jpg"), "game"),
     k("GenshinImpact.exe", "Genshin Impact", Some("https://static-cdn.jtvnw.net/ttv-boxart/513181_IGDB-285x380.jpg"), "game"),
@@ -96,8 +146,15 @@ fn is_non_game_fg(fg: &str) -> bool {
     NEUTRAL_PROCESSES.contains(&fg) || NON_GAME_FG_EXTRA.contains(&fg)
 }
 
+fn minecraft_java(exe: &str, title: &str) -> bool {
+    if !matches!(exe, "javaw.exe" | "java.exe") { return false; }
+    let title = title.trim().to_lowercase();
+    title == "minecraft" || title.starts_with("minecraft 1.") || title.starts_with("minecraft* ")
+        || title.starts_with("lunar client 1.") || title.starts_with("badlion client 1.")
+}
+
 fn known_meta(exe: &str) -> Option<Value> {
-    KNOWN_APPS.iter().find(|a| a.exe == exe).map(|a| {
+    KNOWN_APPS.iter().find(|a| a.exe.eq_ignore_ascii_case(exe)).map(|a| {
         let mut m = json!({ "name": a.name, "type": a.kind });
         if let Some(icon) = a.icon {
             m["icon"] = json!(icon);
@@ -252,22 +309,89 @@ pub fn update_activity(app: &AppHandle, found: Option<Value>, is_foreground: boo
 }
 
 /// Один цикл опроса. Возвращает паузу до следующего.
-async fn scan_once(app: &AppHandle) -> u64 {
+#[derive(Default)]
+struct Library {
+    refreshed: Option<std::time::Instant>,
+    steam: HashMap<u32, String>,
+    epic: HashMap<String, HashMap<String, String>>,
+}
+
+impl Library {
+    fn load() -> Self {
+        let mut games = Self::default();
+        if let Some(root) = winsys::steam_path() {
+            let mut roots = vec![root.clone()];
+            if let Ok(raw) = std::fs::read_to_string(root.join("steamapps/libraryfolders.vdf")) {
+                for pair in crate::gsi::tokens(&raw).windows(2) {
+                    if pair[0] == "path" { roots.push(pair[1].clone().into()); }
+                }
+            }
+            roots.sort();
+            roots.dedup();
+            for root in roots {
+                let Ok(files) = std::fs::read_dir(root.join("steamapps")) else { continue };
+                for file in files.flatten() {
+                    let name = file.file_name();
+                    let Some(id) = name.to_str().and_then(|s| s.strip_prefix("appmanifest_"))
+                        .and_then(|s| s.strip_suffix(".acf")).and_then(|s| s.parse::<u32>().ok()) else { continue };
+                    let Ok(raw) = std::fs::read_to_string(file.path()) else { continue };
+                    if let Some(pair) = crate::gsi::tokens(&raw).windows(2).find(|p| p[0] == "name" && !p[1].is_empty()) {
+                        games.steam.insert(id, pair[1].clone());
+                    }
+                }
+            }
+        }
+        if let Some(dir) = std::env::var_os("ProgramData") {
+            let dir = std::path::PathBuf::from(dir).join("Epic/EpicGamesLauncher/Data/Manifests");
+            for file in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+                if file.path().extension().and_then(|s| s.to_str()) != Some("item") { continue; }
+                if let Ok(raw) = std::fs::read(file.path()) {
+                    if let Ok(item) = serde_json::from_slice::<Value>(&raw) { games.add_epic(&item); }
+                }
+            }
+        }
+        games.refreshed = Some(std::time::Instant::now());
+        games
+    }
+
+    fn add_epic(&mut self, item: &Value) {
+        let (Some(dir), Some(exe), Some(name)) = (item["InstallLocation"].as_str(),
+            item["LaunchExecutable"].as_str(), item["DisplayName"].as_str()) else { return };
+        let path = std::path::Path::new(dir).join(exe);
+        if name.trim().is_empty() || item["bIsIncompleteInstall"] == true || !path.is_absolute() { return; }
+        let Some(file) = path.file_name().and_then(|s| s.to_str()) else { return };
+        self.epic.entry(file.to_lowercase()).or_default()
+            .insert(path.to_string_lossy().replace('/', "\\").to_lowercase(), name.to_owned());
+    }
+
+    fn epic_game(&self, exe: &str, pid: u32) -> Option<Value> {
+        let paths = self.epic.get(exe)?;
+        let name = paths.get(&winsys::exe_path(pid)?.to_lowercase())?;
+        Some(json!({"name": name, "type":"game", "platform":"Epic Games"}))
+    }
+}
+
+async fn scan_once(app: &AppHandle, library: &mut Library) -> u64 {
     let state = app.state::<AppState>();
     if !state.settings.lock().activity_detection_enabled {
         update_activity(app, None, false, "");
         return 3000;
     }
 
+    if library.refreshed.is_none_or(|t| t.elapsed().as_secs() >= 300) {
+        *library = tauri::async_runtime::spawn_blocking(Library::load).await.unwrap_or_default();
+    }
     let fg = winsys::foreground();
     let fg_exe = fg.as_ref().map(|f| f.exe.to_lowercase()).unwrap_or_default();
     let fg_title = fg.as_ref().map(|f| f.title.clone()).unwrap_or_default();
 
-    let steam_meta = match winsys::steam_running_app_id() {
-        Some(id) => game_metadata(app, Some(id), None).await,
+    let mut steam_meta = match winsys::steam_running_app_id() {
+        Some(id) if library.steam.contains_key(&id) => Some(json!({"name": library.steam[&id], "type":"game"})),
+        Some(id) => game_metadata(app, Some(id), None).await.filter(|m| meta_type(m) == "game"),
         None => None,
     };
 
+    if let Some(meta) = &mut steam_meta { meta["platform"] = json!("Steam"); }
     if !fg_exe.is_empty() {
         let fg_base = fg_exe.strip_suffix(".exe").unwrap_or(&fg_exe).to_string();
 
@@ -290,15 +414,29 @@ async fn scan_once(app: &AppHandle) -> u64 {
             .map(String::from);
 
         if let Some(key) = found_key {
-            let meta = game_metadata(app, None, Some(&key)).await;
+            let mut meta = game_metadata(app, None, Some(&key)).await;
+            if let Some(game) = meta.as_mut().filter(|m| meta_type(m) == "game") {
+                if steam_meta.as_ref().is_some_and(|s| meta_name(s).eq_ignore_ascii_case(meta_name(game))) {
+                    game["platform"] = json!("Steam");
+                } else if fg.as_ref().and_then(|f| library.epic_game(&fg_exe, f.pid)).is_some() {
+                    game["platform"] = json!("Epic Games");
+                }
+            }
             update_activity(app, allowed(meta), true, &fg_exe);
             // Пока игра на переднем плане — опрашиваем чаще, чтобы оверлей
             // скрывался почти сразу при сворачивании.
             return 800;
         }
 
-        // Steam-игры: имя процесса почти никогда не совпадает с названием,
-        // поэтому игра активна, если запущена и впереди не системное окно.
+        if minecraft_java(&fg_exe, &fg_title) {
+            update_activity(app, known_meta("Minecraft.exe"), true, &fg_exe);
+            return 800;
+        }
+        if let Some(game) = fg.as_ref().and_then(|f| library.epic_game(&fg_exe, f.pid)) {
+            update_activity(app, Some(game), true, &fg_exe);
+            return 800;
+        }
+        // Steam-игры: имя процесса почти никогда не совпадает с названием.
         let fg_system = NEUTRAL_PROCESSES.contains(&fg_exe.as_str()) || fg_exe == "explorer.exe" || fg_exe == "dwm.exe";
         if let Some(sm) = &steam_meta {
             let sname = meta_name(sm).to_lowercase();
@@ -330,8 +468,13 @@ async fn scan_once(app: &AppHandle) -> u64 {
     }
 
     let mut best: Option<Value> = None;
+    let mut titles = None;
     for p in winsys::processes() {
         let exe = p.exe.to_lowercase();
+        if let Some(game) = library.epic_game(&exe, p.pid) {
+            best = Some(game);
+            break;
+        }
         let base = exe.strip_suffix(".exe").unwrap_or(&exe).to_string();
         if let Some((_, _, meta)) = candidates.iter().find(|(l, b, _)| exe == *l || base == *b) {
             if ACTIVITY_TYPES.contains(&meta_type(meta)) {
@@ -339,6 +482,12 @@ async fn scan_once(app: &AppHandle) -> u64 {
                 if meta_type(meta) == "game" {
                     break;
                 }
+            }
+        } else if matches!(exe.as_str(), "javaw.exe" | "java.exe") {
+            let windows = titles.get_or_insert_with(winsys::main_window_titles);
+            if windows.get(&p.pid).is_some_and(|title| minecraft_java(&exe, title)) {
+                best = known_meta("Minecraft.exe");
+                break;
             }
         }
     }
@@ -349,8 +498,9 @@ async fn scan_once(app: &AppHandle) -> u64 {
 
 /// Фоновый цикл. Досрочный запуск — через AppState::scan_now.
 pub async fn run(app: AppHandle) {
+    let mut library = Library::default();
     loop {
-        let wait = scan_once(&app).await;
+        let wait = scan_once(&app, &mut library).await;
         let notify = app.state::<AppState>().scan_notify.clone();
         tokio::select! {
             _ = tokio::time::sleep(Duration::from_millis(wait)) => {}
@@ -362,6 +512,26 @@ pub async fn run(app: AppHandle) {
 #[cfg(test)]
 mod rich_activity_tests {
     use super::*;
+    #[test]
+    fn epic_matches_full_path_and_ignores_partial_installs() {
+        let mut library = Library::default();
+        let mut item = json!({"InstallLocation":"D:/Games/Sample","LaunchExecutable":"bin/Game.exe","DisplayName":"Sample"});
+        library.add_epic(&item);
+        assert_eq!(library.epic["game.exe"][r"d:\games\sample\bin\game.exe"], "Sample");
+        item["bIsIncompleteInstall"] = json!(true);
+        item["DisplayName"] = json!("Partial");
+        library.add_epic(&item);
+        assert_eq!(library.epic["game.exe"][r"d:\games\sample\bin\game.exe"], "Sample");
+    }
+
+    #[test]
+    fn games_do_not_match_general_purpose_runtimes() {
+        assert_eq!(known_meta("rustclient.exe").unwrap()["name"], "Rust");
+        for exe in ["javaw.exe", "game.exe", "chrome.exe"] { assert!(known_meta(exe).is_none()); }
+        assert!(minecraft_java("javaw.exe", "Minecraft 1.21.1 - Multiplayer"));
+        assert!(!minecraft_java("javaw.exe", "Minecraft Launcher"));
+        assert!(!minecraft_java("javaw.exe", "Editor"));
+    }
     #[test]
     fn details_change_without_restarting_playtime() {
         let mut state = ActivityState::default();

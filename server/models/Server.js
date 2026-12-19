@@ -29,6 +29,8 @@ const roleSchema = new mongoose.Schema({
 });
 
 const serverSchema = new mongoose.Schema({
+  partnerName: { type: String, trim: true, maxlength: 40, default: '' },
+  partnerAvatar: { type: String, default: '' },
   partnership: {
     type: String,
     enum: ['streamer', 'game', 'project', 'company', null],

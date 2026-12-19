@@ -33,7 +33,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   useEffect(() => {
     if (token) {
       const newSocket = io(SOCKET_URL, {
-        auth: { token },
+        auth: { token, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone },
         transports: ['websocket'],
         reconnection: true,
         reconnectionAttempts: Infinity, // Keep trying

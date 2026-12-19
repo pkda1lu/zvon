@@ -206,6 +206,42 @@ router.delete('/:id', auth, async (req, res) => {
   } catch (error) { res.status(500).json({ message: 'Server error' }); }
 });
 
+router.post('/:id/partner-badge', auth, checkPermission(Permissions.MANAGE_GUILD), async (req, res, next) => {
+  try {
+    if (!await Server.exists({ _id: req.params.id, partnership: { $ne: null } })) {
+      return res.status(403).json({ message: 'У сервера нет партнёрского статуса' });
+    }
+    next();
+  } catch (error) { next(error); }
+}, upload.single('avatar'), async (req, res, next) => {
+  const discard = () => {
+    if (req.file?.path) require('fs').unlink(req.file.path, () => {});
+  };
+  const { name, removeAvatar } = req.body;
+  if (typeof name !== 'string' || name.length > 40 || /[\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(name) ||
+      (req.file && !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(req.file.mimetype))) {
+    discard();
+    return res.status(400).json({ message: 'Проверьте название и формат аватара' });
+  }
+  const fields = { partnerName: name.trim() };
+  if (req.file) fields.partnerAvatar = `/api/uploads/${req.file.filename}`;
+  else if (removeAvatar === 'true') fields.partnerAvatar = '';
+  let server;
+  try {
+    server = await Server.findOneAndUpdate(
+      { _id: req.params.id, partnership: { $ne: null } }, { $set: fields },
+      { new: true, runValidators: true }
+    ).select('partnership partnerName partnerAvatar');
+  } catch (error) { discard(); return next(error); }
+  if (!server) {
+    discard();
+    return res.status(403).json({ message: 'Партнёрский статус снят' });
+  }
+  const badge = { partnership: server.partnership, partnerName: server.partnerName, partnerAvatar: server.partnerAvatar };
+  req.app.get('io')?.to(`server-${server._id}`).emit('server-partnership-updated', { serverId: server._id, ...badge });
+  res.json(badge);
+});
+
 router.post('/:id/icon', auth, checkPermission(Permissions.MANAGE_GUILD), upload.single('icon'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
