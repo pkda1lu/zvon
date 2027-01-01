@@ -5,6 +5,14 @@ use windows::Media::{Control::{
     GlobalSystemMediaTransportControlsSessionPlaybackStatus as Status,
 }, MediaPlaybackType};
 
+// WebView2 may report the runtime executable instead of the host's AppUserModelID.
+// Match the exact source, never a title or a substring of another player's name.
+fn is_external_player(source: &str) -> bool {
+    let id = source.trim().rsplit(['\\', '/']).next().unwrap_or_default();
+    !id.is_empty() && !["com.zvon.app", "zvon", "zvon.exe", "msedgewebview2", "msedgewebview2.exe"]
+        .iter().any(|own| id.eq_ignore_ascii_case(own))
+}
+
 fn clean(s: String) -> String {
     if s.contains(":\\") || s.contains(":/") || s.starts_with("\\\\") { return String::new(); }
     s.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(100).collect()
@@ -13,6 +21,18 @@ fn clean(s: String) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn skips_internal_players_and_keeps_external_sessions() {
+        for id in ["", "  ", "com.zvon.app", "Zvon", "ZVON.exe", "msedgewebview2.exe",
+                   r"C:\Program Files\EdgeWebView\msedgewebview2.EXE", "D:/Apps/Zvon.exe"] {
+            assert!(!is_external_player(id), "{id}");
+        }
+        for id in ["msedge.exe", "chrome.exe", "YandexMusic.exe", "Spotify.exe", "VLC.exe",
+                   "AnotherZvon.exe", "com.zvon.app.player"] {
+            assert!(is_external_player(id), "{id}");
+        }
+    }
+
     #[test]
     fn metadata_is_bounded_and_excludes_file_locations() {
         assert_eq!(clean(" Track\n   title ".into()), "Track title");
@@ -29,13 +49,15 @@ mod tests {
 }
 
 async fn describe(session: &Session, music: bool, video: bool) -> Option<Value> {
+    let source = session.SourceAppUserModelId().ok()?.to_string();
+    if !is_external_player(&source) { return None; }
     let info = session.GetPlaybackInfo().ok()?;
     if info.PlaybackStatus().ok()? != Status::Playing { return None; }
     let props = session.TryGetMediaPropertiesAsync().ok()?.await.ok()?;
     let title = clean(props.Title().ok()?.to_string());
     if title.is_empty() { return None; }
     let artist = clean(props.Artist().unwrap_or_default().to_string());
-    let source = session.SourceAppUserModelId().unwrap_or_default().to_string().to_lowercase();
+    let source = source.to_lowercase();
     let player = if source.contains("yandex") && source.contains("music") || source.contains("яндекс музыка") {
         Some("Яндекс Музыка")
     } else if source.contains("spotify") { Some("Spotify") }

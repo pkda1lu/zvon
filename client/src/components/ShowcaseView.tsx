@@ -4,6 +4,7 @@ import { getFullUrl } from '../utils/avatar';
 import { BotIcon, LayoutGridIcon, PlusIcon, SearchIcon, ChevronLeftIcon, ChevronRightIcon } from './Icons';
 import { useDialog } from '../contexts/DialogContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useAppearance } from '../contexts/AppearanceContext';
 import { User, Server } from '../types';
 import ActiveContacts from './ActiveContacts';
 import './ShowcaseView.css';
@@ -76,6 +77,10 @@ const ShowcaseView: React.FC<ShowcaseViewProps> = ({ onOpenMiniApp, isMobile, fr
     };
 
     const [slide, setSlide] = useState(0);
+    const { reduceMotion } = useAppearance();
+    const [hovered, setHovered] = useState(false);
+    const [focused, setFocused] = useState(false);
+    const [touching, setTouching] = useState(false);
     const listRef = React.useRef<HTMLDivElement>(null);
     const picker = React.useRef<HTMLDialogElement>(null);
     const [adding, setAdding] = useState(false);
@@ -100,8 +105,30 @@ const ShowcaseView: React.FC<ShowcaseViewProps> = ({ onOpenMiniApp, isMobile, fr
     ];
     useEffect(() => {
         setSlide(0);
+        setHovered(false);
+        setFocused(false);
+        setTouching(false);
         listRef.current?.scrollTo(0, 0);
     }, [activeTab, searchQuery]);
+
+    useEffect(() => {
+        if (reduceMotion || query || loading || picks.length < 2 || showServerSelect || hovered || focused || touching) return;
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let timer: number;
+        const schedule = () => {
+            window.clearTimeout(timer);
+            if (document.hidden || motion.matches) return;
+            timer = window.setTimeout(() => setSlide(i => (i + 1) % picks.length), 2000);
+        };
+        schedule();
+        document.addEventListener('visibilitychange', schedule);
+        motion.addEventListener('change', schedule);
+        return () => {
+            window.clearTimeout(timer);
+            document.removeEventListener('visibilitychange', schedule);
+            motion.removeEventListener('change', schedule);
+        };
+    }, [slide, activeTab, picks.length, query, loading, showServerSelect, hovered, focused, touching, reduceMotion]);
 
     const open = ({ bot, item }: Entry) => {
         if (!bot) return onOpenMiniApp(item);
@@ -144,26 +171,33 @@ const ShowcaseView: React.FC<ShowcaseViewProps> = ({ onOpenMiniApp, isMobile, fr
                             <SearchIcon size={32} /><p>{query ? 'Ничего не найдено' : 'Здесь пока пусто'}</p>
                             {query && <button className="settings-btn secondary" onClick={() => setSearchQuery('')}>Сбросить поиск</button>}
                         </div> : <>
-                            {feature && <div className="sc-stage" style={accent(feature)}
-                                onTouchStart={e => touch.current = e.touches[0].clientX}
+                            {feature && <div className="sc-stage"
+                                onPointerEnter={e => { if (e.pointerType === 'mouse') setHovered(true); }}
+                                onPointerLeave={() => setHovered(false)}
+                                onFocus={e => setFocused(e.target.matches(':focus-visible'))}
+                                onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
+                                onTouchStart={e => { setTouching(true); touch.current = e.touches[0].clientX; }}
+                                onTouchCancel={() => { setTouching(false); touch.current = null; }}
                                 onTouchEnd={e => {
+                                    setTouching(false);
                                     const dx = e.changedTouches[0].clientX - (touch.current ?? e.changedTouches[0].clientX);
                                     if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
                                     touch.current = null;
                                 }}>
-                                <div key={feature.item._id} className="sc-slide" aria-live="polite">
+                                {picks.map((feature, i) => <div key={feature.item._id} className="sc-slide"
+                                    style={accent(feature)} aria-hidden={i !== index}>
                                     {feature.item.banner && <img className="sc-banner" src={getFullUrl(feature.item.banner)!} alt="" onError={e => e.currentTarget.hidden = true} />}
                                     <div className="sc-orbit">{icon(feature)}</div>
                                     <div className="sc-copy">
                                         <span>{feature.bot ? 'Бот для сервера' : 'Мини-приложение'}</span>
                                         <h2>{feature.name}</h2>
                                         {feature.bio && <p>{feature.bio}</p>}
-                                        <button onClick={() => open(feature)}>
+                                        <button disabled={i !== index} onClick={() => open(feature)}>
                                             {feature.bot ? 'Добавить на сервер' : 'Открыть'}
                                             {feature.bot ? <PlusIcon size={17} color="currentColor" /> : <ChevronRightIcon size={17} color="currentColor" />}
                                         </button>
                                     </div>
-                                </div>
+                                </div>)}
                                 {picks.length > 1 && <div className="sc-switch">
                                     <span>{index + 1} / {picks.length}</span>
                                     <button aria-label="Предыдущая обложка" onClick={() => step(-1)}><ChevronLeftIcon size={18} color="currentColor" /></button>
