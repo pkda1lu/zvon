@@ -812,12 +812,14 @@ io.use(async (socket, next) => {
       const jwt = require('jsonwebtoken');
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       socket.userId = decoded.userId;
+      socket.iosSession = decoded.sid && String(decoded.sid);
       next();
     } catch (err) { next(new Error('Authentication error')); }
   } else next(new Error('Authentication error'));
 });
 
 io.on('connection', (socket) => {
+  socket.on('ios-active', value => { socket.iosActive = value === true; });
   socket.join(`user-${String(socket.userId)}`);
   socket.emit('ready', { userId: socket.userId });
   const updateStatusOnConnect = async () => {
@@ -1189,7 +1191,7 @@ io.on('connection', (socket) => {
               image: preview.image,
               tag: `channel-${data.channelId}`,
               url: `/?channel=${data.channelId}`,
-              data: { type: 'mention', channelId: String(data.channelId) }
+              data: { type: 'mention', channelId: String(data.channelId), messageId: String(fullMessage._id) }
             }, 'channelMentions');
           }
         });
@@ -1225,7 +1227,7 @@ io.on('connection', (socket) => {
               image: preview.image,
               tag: `dm-${data.dmId}`,
               url: `/?dm=${data.dmId}`,
-              data: { type: 'dm', dmId: String(data.dmId) }
+              data: { type: 'dm', dmId: String(data.dmId), messageId: String(message._id) }
             }, 'directMessages');
           });
         }
@@ -1476,7 +1478,7 @@ io.on('connection', (socket) => {
                 icon: callerAvatar || null,
                 tag: `call-${data.dmId}`,
                 url: `/?dm=${data.dmId}`,
-                data: { type: 'call', dmId: String(data.dmId), isGroup: true }
+                data: { type: 'call', dmId: String(data.dmId), isGroup: true, caller: String(socket.userId) }
               }, 'voiceCalls');
             }
           });
@@ -1509,7 +1511,7 @@ io.on('connection', (socket) => {
         icon: callerAvatar,
         tag: `call-${data.dmId || data.targetUserId}`,
         url: data.dmId ? `/?dm=${data.dmId}` : '/',
-        data: { type: 'call', dmId: data.dmId ? String(data.dmId) : null }
+        data: { type: 'call', dmId: data.dmId ? String(data.dmId) : null, caller: String(socket.userId) }
       }, 'voiceCalls');
     }
   });
@@ -1517,10 +1519,10 @@ io.on('connection', (socket) => {
   socket.on('call-end', async (data) => {
     if (data.dmId && !data.targetUserId) {
       // Notify all in DM room
-      io.to(`dm-call-${data.dmId}`).emit('call-end', { fromUserId: socket.userId });
+      io.to(`dm-call-${data.dmId}`).emit('call-end', { fromUserId: socket.userId, dmId: data.dmId });
     } else {
       console.log(`[Call] End from ${socket.userId} to ${data.targetUserId}`);
-      io.to(`user-${data.targetUserId}`).emit('call-end');
+      io.to(`user-${data.targetUserId}`).emit('call-end', { fromUserId: socket.userId, dmId: data.dmId });
     }
   });
 

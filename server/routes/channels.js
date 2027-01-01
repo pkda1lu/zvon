@@ -39,7 +39,11 @@ router.post('/', auth, checkPermission(Permissions.MANAGE_CHANNELS, 'body.server
     const server = await Server.findById(serverId);
     if (!server) return res.status(404).json({ message: 'Server not found' });
     const channel = new Channel({ name, type: type || 'text', server: serverId, category, position: position || server.channels.length, topic });
-    if (channel.type === 'voice' && lonelyScreen !== undefined) channel.lonelyScreen = !!lonelyScreen;
+    if (channel.type === 'voice') {
+      if (lonelyScreen !== undefined) channel.lonelyScreen = !!lonelyScreen;
+      if (req.body.bitrate !== undefined) channel.bitrate = Math.max(8000, Math.min(96000, parseInt(req.body.bitrate, 10) || 64000));
+      if (req.body.userLimit !== undefined) channel.userLimit = Math.max(0, Math.min(99, parseInt(req.body.userLimit, 10) || 0));
+    }
     await channel.save();
     server.channels.push(channel._id);
     await server.save();

@@ -198,6 +198,7 @@ router.post('/:id/mute', auth, async (req, res) => {
       { _id: req.user._id },
       muted ? { $addToSet: { mutedDMs: dm._id } } : { $pull: { mutedDMs: dm._id } }
     );
+    req.app.get('io')?.to('user-' + req.user._id).emit('notification-mutes-changed');
     res.json({ muted: !!muted });
   } catch (error) {
     console.error('[dm] переключение уведомлений:', error.message);

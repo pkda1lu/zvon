@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radio Medved</title>
+  <link rel="stylesheet" href="./radio.css">
+  <script defer src="/zvon-sdk.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <img id="wash" alt="">
+  <main>
+    <header>
+      <img class="brand" src="https://radiomedved.ru/img/medved.png" alt="">
+      <strong>Radio Medved</strong>
+      <span class="live" id="status" role="status">Радио</span>
+    </header>
+    <nav aria-label="Радиостанции">
+      <button data-station="medved" aria-pressed="true">Medved</button>
+      <button data-station="zoomer" aria-pressed="false">Zoomer Radio</button>
+    </nav>
+    <section>
+      <div class="art"><img id="cover" alt=""><div class="disc"></div></div>
+      <div class="info">
+        <small id="frequency">EDM · AAC 320</small>
+        <h1 id="title">Radio Medved</h1>
+        <p id="artist">Прямой эфир</p>
+        <div class="player">
+          <button id="play" aria-label="Слушать">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8Q6 2 7.7 3L21 11Q22.5 12 21 13L7.7 21Q6 22 6 20Z"/></svg>
+          </button>
+          <button id="mute" aria-label="Выключить звук у себя">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg>
+          </button>
+          <input type="range" id="volume" min="0" max="100" value="65" aria-label="Громкость у меня">
+          <output for="volume">65%</output>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <div><strong id="audience">Личное прослушивание</strong>
+        <p id="hint">Войдите в голосовой канал, чтобы слушать вместе.</p></div>
+      <button id="share" disabled>Выйти в эфир</button>
+    </footer>
+    <p id="error" role="alert"></p>
+  </main>
+</body>
+</html>

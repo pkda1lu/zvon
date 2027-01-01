@@ -1,6 +1,8 @@
 const mongoose = require('mongoose');
 
 const sessionSchema = new mongoose.Schema({
+  appleAlert: { type: String, select: false, unique: true, sparse: true },
+  appleVoip: { type: String, select: false, unique: true, sparse: true },
   user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',

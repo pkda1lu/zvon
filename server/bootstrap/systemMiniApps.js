@@ -3,6 +3,13 @@ const User = require('../models/User');
 
 const SYSTEM_APPS = [
   {
+    name: 'Radio Medved',
+    path: '/miniapps/radio-medved/',
+    description: 'Прямой эфир radiomedved.ru. Слушайте Medved и Zoomer Radio самостоятельно или вместе в голосовом канале.',
+    activityType: 'listening',
+    avatar: 'https://radiomedved.ru/img/medved.png',
+  },
+  {
     name: 'Яндекс Музыка',
     path: '/miniapps/yandex-music/',
     description: 'Слушайте Яндекс Музыку вместе в голосовом канале. Эта мини-аппка — пример использования Zvon Mini-App SDK: любой может написать свою такую же.',
@@ -41,6 +48,8 @@ module.exports = async function registerSystemMiniApps() {
         isPublished: true,
         isSystem: true,
         description: def.description,
+        activityType: def.activityType,
+        avatar: def.avatar,
       });
       console.log('[MiniApps] Registered system mini-app:', def.name);
     } else {
@@ -48,6 +57,8 @@ module.exports = async function registerSystemMiniApps() {
       if (existing.url !== targetUrl) { existing.url = targetUrl; changed = true; }
       if (!existing.isPublished) { existing.isPublished = true; changed = true; }
       if (existing.description !== def.description) { existing.description = def.description; changed = true; }
+      if (def.activityType && existing.activityType !== def.activityType) { existing.activityType = def.activityType; changed = true; }
+      if (def.avatar && !existing.avatar) { existing.avatar = def.avatar; changed = true; }
       if (changed) { await existing.save(); console.log('[MiniApps] Updated system mini-app:', def.name); }
     }
   }

@@ -20,6 +20,7 @@ const privateKey = process.env.VAPID_PRIVATE_KEY || '';
 // связаться с владельцем при проблемах с отправкой.
 const contact = process.env.VAPID_CONTACT || 'mailto:admin@example.com';
 
+const apple = require('./applePush');
 let configured = false;
 if (publicKey && privateKey) {
   try {
@@ -29,7 +30,7 @@ if (publicKey && privateKey) {
     console.error('[push] Некорректные VAPID-ключи, push отключён:', err.message);
   }
 } else {
-  console.warn('[push] VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY не заданы — push-уведомления отключены.');
+  console.warn('[push] VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY не заданы — Web Push отключён.');
 }
 
 const isPushConfigured = () => configured;
@@ -139,8 +140,9 @@ function toAbsoluteUrl(url) {
  */
 async function pushIfOffline(io, userId, payload, category = null) {
   try {
-    if (!configured || !userId) return;
-    if (isUserOnline(io, userId)) return;
+    if (!userId) return;
+    const browser = configured && !isUserOnline(io, userId);
+    if (!browser && !apple.enabled) return;
 
     const User = require('../models/User');
     const user = await User.findById(userId).select('settings mutedServers mutedChannels mutedDMs');
@@ -187,7 +189,10 @@ async function pushIfOffline(io, userId, payload, category = null) {
       modifiedPayload.image = toAbsoluteUrl(modifiedPayload.image);
     }
 
-    await sendPushToUser(userId, modifiedPayload);
+    await Promise.all([
+      browser && sendPushToUser(userId, modifiedPayload),
+      apple.sendApple(io, userId, modifiedPayload, category)
+    ]);
   } catch (err) {
     console.error('[push] pushIfOffline error:', err.message);
   }
@@ -217,7 +222,7 @@ async function notifyModerators(io, { category, socket, push, excludeUserId = nu
     if (io && socket) {
       for (const u of targets) io.to(`user-${u._id}`).emit('notification', { ...socket, timestamp: new Date() });
     }
-    if (push && configured) {
+    if (push && (configured || apple.enabled)) {
       await Promise.all(targets.map(u => pushIfOffline(io, u._id, push, category)));
     }
   } catch (err) {
@@ -234,7 +239,7 @@ async function notifyModerators(io, { category, socket, push, excludeUserId = nu
  * @param {string} [excludeUserId] — обычно автор события, чтобы не уведомлять его самого
  */
 async function pushToModerators(io, payload, excludeUserId = null) {
-  if (!configured) return;
+  if (!configured && !apple.enabled) return;
   try {
     const User = require('../models/User');
     const staff = await User.find({ role: { $in: ['moderator', 'admin'] } }).select('_id');

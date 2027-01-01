@@ -1,0 +1,58 @@
+Edit the referenced Zvon half-year recap poster into a considerably more official, text-led release digest. Keep the brand identity and correct small Zvon logo, near-black graphite and restrained cobalt blue palette, and portrait format. Completely redesign the composition: remove ALL eight large 3D illustrations, remove giant gradient curves, remove marketing slogan "Полгода вместе" and "Один большой путь". The only pictorial element should be a small official logo at the top. No people, phones, gamepads, medals, planets, icons per section, or other decorative illustrations. No glows or shiny glass panel effects. This must look like an elegant official product report, editorial typography with precision, not an illustrated advertisement.
+
+Produce a high-resolution portrait card, approximately 2:3 aspect ratio. A flat matte charcoal background, white headings, soft light gray body copy, extremely subtle hairline separators. Small cobalt blue section numbers and a fine blue rule are sufficient decoration. Generous margins, compact header occupying 15-18% of the card, two aligned columns of four editorial sections below it. Each section is a heading plus 2-3 short text paragraphs/bullets; all eight sections present once. Make the body copy large and comfortably readable, avoid tiny footnotes and excessive empty space. Structured and formal without being bureaucratic. Use excellent Cyrillic sans-serif typography, confident weight hierarchy, clear line spacing. No rounded bento boxes. Text should occupy most of the card. Do not retain old copy beyond logo/brand.
+
+Print the following exact Russian text, verbatim with careful spelling. You may wrap lines naturally. Do not print these English instructions, labels "heading" or "body", or introduce unsupported claims.
+
+Header:
+"ЗВОН"
+"Основные изменения"
+"за полгода"
+"19 июня — 19 декабря 2026"
+Small statistic line: "33 опубликованных обновления · версии 2.0–3.4.4"
+
+Section 01 heading: "Настольное приложение"
+Body:
+"Выпущен Звон 3.0 на Tauri."
+"Добавлены мини-окно трансляции и восстановление статусов после обрыва связи. Доработаны полноэкранный режим и автообновление."
+
+Section 02 heading: "Сообщения и чаты"
+Body:
+"Появились голосовые сообщения, видеокружки с мобильных устройств, Markdown-статьи и редактирование вложений."
+"Добавлены черновики, повторная отправка, быстрый переход Ctrl+K и сохранение непрочитанного между устройствами."
+
+Section 03 heading: "Мобильная версия"
+Body:
+"Добавлена PWA для мобильных устройств."
+"Обновлены жесты, контекстные меню и push-уведомления. Адаптированы вложения, звонки и инструменты модерации."
+
+Section 04 heading: "Совместное время"
+Body:
+"В 3D-комнатах появился кинотеатр."
+"Расширены настройки демонстрации экрана. В голосовых каналах и звонках улучшено управление трансляциями."
+
+Section 05 heading: "Игровая активность"
+Body:
+"Добавлена подробная активность Dota 2 и CS2: состояние игры и доступные данные матча."
+"Появились уведомления о начале игры у друзей. Подробности зависят от подключения интеграции и данных игры."
+
+Section 06 heading: "Профили и сообщества"
+Body:
+"Добавлены коллекционные 3D-награды и выбор награды как значка профиля."
+"Появились верификация аккаунтов и сообществ, партнёрские бейджи и папки серверов."
+
+Section 07 heading: "Интерфейс и уведомления"
+Body:
+"Добавлены публикация тем, живые фоны и Liquid Glass."
+"Обновлён хаб уведомлений: категории, поиск, фильтры и настройки каналов. Появился раздел «Мои обращения»."
+
+Section 08 heading: "Персональные итоги"
+Body:
+"Выпущены «Итоги 2026» со статистикой звонков, сообщений, игр и мини-приложений."
+"Итоги можно сохранить в PNG или MP4. В финале — личная планета года и награда «Полярная звезда»."
+
+Footer:
+"По опубликованным патчноутам Звона."
+"Черновики будущих релизов не включены."
+
+Readability and accurate full text matter most. Ensure nothing is clipped. Make this visually polished and official, restrained, editorial, quiet confidence.

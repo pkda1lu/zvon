@@ -3,6 +3,38 @@ const router = express.Router();
 const auth = require('../middleware/auth');
 const PushSubscription = require('../models/PushSubscription');
 const { isPushConfigured, getPublicKey, sendPushToUser } = require('../utils/webPush');
+const Session = require('../models/Session');
+const apple = require('../utils/applePush');
+
+router.post('/ios/test', auth, async (req, res) => {
+  if (!apple.enabled || !req.sessionId) return res.sendStatus(503);
+  try {
+    const sent = await apple.testApple(req.user._id, req.sessionId);
+    res.sendStatus(sent ? 204 : 409);
+  } catch { res.status(502).json({ message: 'Не удалось отправить уведомление через APNs' }); }
+});
+
+router.put('/ios', auth, async (req, res) => {
+  const { kind, token } = req.body || {};
+  if (!req.sessionId || !['alert', 'voip'].includes(kind) || typeof token !== 'string' ||
+      !/^[a-f0-9]{64,256}$/.test(token)) return res.sendStatus(400);
+  if (!apple.enabled) return res.sendStatus(503);
+  const field = kind === 'alert' ? 'appleAlert' : 'appleVoip';
+  try {
+    await Session.updateMany({ [field]: token, _id: { $ne: req.sessionId } }, { $unset: { [field]: 1 } });
+    const result = await Session.updateOne({ _id: req.sessionId, user: req.user._id }, { $set: { [field]: token } });
+    res.sendStatus(result.matchedCount ? 204 : 401);
+  } catch { res.sendStatus(500); }
+});
+
+router.delete('/ios', auth, async (req, res) => {
+  if (!req.sessionId) return res.sendStatus(400);
+  try {
+    const fields = req.body?.kind === 'voip' ? { appleVoip: 1 } : { appleAlert: 1, appleVoip: 1 };
+    await Session.updateOne({ _id: req.sessionId, user: req.user._id }, { $unset: fields });
+    res.sendStatus(204);
+  } catch { res.sendStatus(500); }
+});
 
 // Публичный VAPID-ключ нужен клиенту, чтобы оформить подписку в браузере.
 // Он публичный по определению — приватный остаётся только на сервере.

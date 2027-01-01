@@ -1,0 +1,44 @@
+Create a finished, exceptionally beautiful Russian-language product half-year recap poster/card for Zvon, suitable for sharing in a community chat. Portrait 2:3 aspect ratio, high resolution, all typography crisp and legible. This is the final promotional graphic, not a photograph of a poster, not a website screenshot.
+
+REFERENCE IMAGE: the attached local image is the OFFICIAL Zvon brand logo only. Faithfully incorporate this actual distinctive rounded Z-with-chat-tail silver mark in a small app icon at the top. Do not copy its large background as the entire poster.
+
+ART DIRECTION: premium product editorial meets dark Liquid Glass. Near-black graphite background, restrained electric cobalt-blue accent, white bold Cyrillic grotesk typography, secondary text in light cool gray. Precise Swiss-style alignment, ample breathing room, deliberately composed, generous outer margins, extremely polished. A subtle blue aurora at the upper-right, fine glass borders, soft internal highlights, very delicate texture. No purple gradients. Avoid generic AI infographic look, avoid neon clutter, avoid tiny unreadable text. Top 22% is an expansive asymmetric editorial title area, bottom 72% contains eight beautifully art-directed bento panels in a two-column/four-row layout; footer 6%. Each panel gets its own small sculptural illustration anchored to the side or corner, without interfering with words: dark metallic desktop window; miniature cinema screen with two seats; translucent audio wave and video-message circle; sleek mobile phone; metallic gamepad; silver Z medal and verified rosette; glass palette/sliders; luminous planet and star. These are editorial illustrations, not purported app screenshots. Use varied yet coherent panel treatment and a single especially vivid blue panel for Tauri. No made-up UI text, no numbers or unsupported performance claims.
+
+All printed text must be EXACTLY this Russian copy, faithfully spelled, with comfortable wrapping and visual hierarchy. The main header is huge and bold, headings in each panel smaller but still prominent, descriptions short and clearly readable. Do not include the English instructions or numbering.
+
+Top brand line: "ЗВОН"
+Small date eyebrow: "19 ИЮНЯ — 19 ДЕКАБРЯ 2026"
+Main title across two lines: "Полгода" / "вместе."
+Supporting line: "33 обновления. Один большой путь."
+Small version pill: "2.0 → 3.4.4"
+
+Eight panels, reading left-to-right, top-to-bottom:
+1. Heading: "Новый клиент"
+Body: "Перешли на Tauri.
+Звон 3.0 для компьютера."
+2. Heading: "3D-кинотеатр"
+Body: "Виртуальные комнаты
+для совместного просмотра."
+3. Heading: "Общение без границ"
+Body: "Голосовые, видеокружки,
+Markdown и черновики."
+4. Heading: "Звон в кармане"
+Body: "Мобильная PWA,
+жесты и уведомления."
+5. Heading: "Игровая активность"
+Body: "Dota 2 и CS2: состояние
+игры и детали матча."
+6. Heading: "Ваш профиль"
+Body: "Коллекционные 3D-награды
+и верификация аккаунтов."
+7. Heading: "Ваш стиль"
+Body: "Свои темы, живые фоны
+и Liquid Glass."
+8. Heading: "Итоги 2026"
+Body: "Личная статистика,
+карточка и видео на память."
+
+Footer, small but clear: "Главное из опубликованных релизов"
+Footnote line: "19.06–19.12.2026 · zvon"
+
+Every panel must be fully within the canvas. Prioritize readable words and strong typography over large ornaments. All eight themes must appear exactly once. Make the overall composition feel like a cared-for real brand announcement with sophistication and impact.

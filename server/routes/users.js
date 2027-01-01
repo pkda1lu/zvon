@@ -465,6 +465,7 @@ router.put('/settings', auth, async (req, res) => {
     
     req.user.markModified('settings');
     await req.user.save();
+    if (settings.notifications) req.app.get('io')?.to('user-' + req.user._id).emit('notification-mutes-changed');
     res.json({ settings: req.user.settings });
   } catch (error) { 
     console.error('Settings update error:', error);

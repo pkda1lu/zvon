@@ -1,0 +1,15 @@
+Precisely edit this existing official Russian Zvon recap card. Keep the same portrait canvas, small brand logo, matte black style, typography, two-column grid, section numbers, blue rules, overall layout and all unchanged text. This is a date-range revision: the new range is September 1 to December 19, 2026. Preserve official editorial look and NO additional imagery.
+
+Apply exactly these text replacements, carefully maintaining existing alignment and line spacing:
+1. Main title currently "Основные изменения за полгода": replace it with a two-line main title "Основные изменения" / "сентябрь — декабрь". Remove the old words "за полгода" completely.
+2. Date line must read EXACTLY "01.09.26 — 19.12.26".
+3. Statistic line must read EXACTLY "20 опубликованных обновлений · версии 2.7.3–3.4.4".
+4. Section 03 heading remains "Мобильная версия". Replace its body with EXACTLY:
+"Улучшены мобильная PWA, жесты, контекстные меню и push-уведомления."
+"Адаптированы вложения, звонки и инструменты модерации."
+5. Section 04 heading becomes "Трансляции и приложения". Replace its body with EXACTLY:
+"Добавлено всплывающее мини-окно трансляции при переходе из звонка в чат."
+"Обновлена витрина ботов и мини-приложений. Улучшена работа полноэкранных демонстраций."
+6. In section 07, replace ONLY its first paragraph "Добавлены публикация тем, живые фоны и Liquid Glass." with "Добавлены живые фоны и Liquid Glass." Keep second paragraph exactly unchanged.
+
+All remaining sections 01,02,05,06,08 and footer must remain verbatim as in the reference image. All text comfortably readable; no omissions, no typos, no clipping. You may adjust line wrapping within the existing grid for the longer new heading and replacement paragraphs. Do not retain any old dates, 'полгода', '33' or '2.0' anywhere.
